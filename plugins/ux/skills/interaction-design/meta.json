@@ -1,0 +1,17 @@
+{
+  "id": "ux.interaction-design",
+  "skillName": "interaction-design",
+  "title": "Interaction Design",
+  "version": "1.0.0",
+  "tags": ["ux", "ixd", "wireframe", "prototype", "user-flow"],
+  "createdAt": "2026-01-24",
+  "updatedAt": "2026-01-24",
+  "entry": "SKILL.md",
+  "references": [
+    "references/principles.md",
+    "references/artifacts.md",
+    "references/emerging.md",
+    "references/examples.md"
+  ],
+  "dependsOn": []
+}

@@ -1,0 +1,23 @@
+{
+  "name": "context-budget",
+  "version": "1.0.0",
+  "description": "Manage context efficiently in long conversations using progressive disclosure and tiered loading. Use when hitting context limits, working on large codebases, or optimizing token usage across multi-turn interactions.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "context",
+    "context-management",
+    "token-budget",
+    "progressive-disclosure",
+    "tiered-loading",
+    "context-limit",
+    "token-optimization",
+    "large-codebase",
+    "multi-turn",
+    "conversation-management"
+  ]
+}

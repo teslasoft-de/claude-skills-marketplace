@@ -1,0 +1,12 @@
+{
+  "name": "repomix",
+  "version": "1.0.0",
+  "description": "Pack codebases into AI-friendly XML/Markdown bundles for context loading. Supports auto-discovery, segmented bundles, compression. Use for code review, debugging, architecture understanding.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": ["repomix", "bundle", "codebase", "context", "xml", "markdown", "ai", "llm", "code-review"]
+}

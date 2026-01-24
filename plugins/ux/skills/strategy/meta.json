@@ -1,0 +1,17 @@
+{
+  "id": "ux.strategy",
+  "skillName": "strategy",
+  "title": "UX Strategy",
+  "version": "1.0.0",
+  "tags": ["ux", "strategy", "metrics", "maturity", "roadmap"],
+  "createdAt": "2026-01-24",
+  "updatedAt": "2026-01-24",
+  "entry": "SKILL.md",
+  "references": [
+    "references/metrics.md",
+    "references/maturity.md",
+    "references/frameworks.md",
+    "references/stakeholders.md"
+  ],
+  "dependsOn": []
+}

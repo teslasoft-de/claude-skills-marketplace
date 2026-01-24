@@ -1,0 +1,17 @@
+{
+  "id": "ux.visual-design",
+  "skillName": "visual-design",
+  "title": "Visual Design",
+  "version": "1.0.0",
+  "tags": ["ux", "visual", "design-system", "typography", "color"],
+  "createdAt": "2026-01-24",
+  "updatedAt": "2026-01-24",
+  "entry": "SKILL.md",
+  "references": [
+    "references/design-systems.md",
+    "references/typography.md",
+    "references/color.md",
+    "references/principles.md"
+  ],
+  "dependsOn": []
+}

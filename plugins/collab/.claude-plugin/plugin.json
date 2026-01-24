@@ -1,0 +1,24 @@
+{
+  "name": "collab",
+  "version": "1.0.0",
+  "description": "Track collaboration state between Claude sessions using git branches. Enables seamless context switching by persisting progress in feature branches. Use for multi-session work, handoffs, and publishing completed work.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "/collab",
+    "/collab start",
+    "/collab save",
+    "/collab checkpoint",
+    "/collab publish",
+    "/collab resume",
+    "/collab list",
+    "/collab status",
+    "/collab abandon",
+    "collaboration workflow",
+    "git branch management"
+  ]
+}

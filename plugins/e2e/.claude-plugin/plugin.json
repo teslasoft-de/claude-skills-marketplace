@@ -1,0 +1,12 @@
+{
+  "name": "e2e",
+  "version": "1.0.0",
+  "description": "E2E testing workflow with test-first development rules. Covers new features (test-first), test modifications (progressive testing), and refactoring (iterative testing). Framework-agnostic with Playwright/Cypress/Jest examples.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": ["e2e", "testing", "tdd", "playwright", "cypress", "jest", "test-first", "agile"]
+}

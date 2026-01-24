@@ -1,0 +1,22 @@
+{
+  "name": "webstatic",
+  "version": "1.0.0",
+  "description": "Injects WebStatic PHP/TypeScript Framework context for CMS development. Provides project structure, build commands, and code patterns for the Teslasoft content management system.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "webstatic",
+    "cms",
+    "php",
+    "typescript",
+    "durandal",
+    "grunt",
+    "framework",
+    "content-management"
+  ],
+  "private": true
+}

@@ -1,0 +1,22 @@
+{
+  "name": "sync-cv",
+  "version": "1.0.0",
+  "description": "Synchronize CV from Obsidian vault to Notion pages. Reads markdown files with YAML frontmatter and updates Notion pages/databases. Use for CV updates, position sync, multi-language CV management (DE/EN).",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "cv",
+    "lebenslauf",
+    "notion",
+    "sync",
+    "obsidian",
+    "resume",
+    "curriculum-vitae",
+    "multilingual"
+  ],
+  "private": true
+}

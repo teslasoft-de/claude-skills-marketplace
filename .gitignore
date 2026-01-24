@@ -1,0 +1,22 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Node
+node_modules/
+npm-debug.log
+
+# Local testing
+.claude-local/
+*.local.json
+
+# Build artifacts
+dist/
+build/
+.obsidian/

@@ -1,0 +1,12 @@
+{
+  "name": "idea",
+  "version": "1.0.0",
+  "description": "Control IntelliJ IDEA through MCP server. File operations, editor control, run configs, VCS status, debugging. Use when working with JetBrains IDEs, running tests from IDE, or managing project structure.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": ["idea", "intellij", "jetbrains", "ide", "mcp", "editor", "vcs", "debugging"]
+}

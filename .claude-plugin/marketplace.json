@@ -1,0 +1,110 @@
+{
+  "name": "teslasoft-skills",
+  "owner": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "metadata": {
+    "description": "Professional skills for Claude Code: UX design, authentication patterns, collaboration workflows, and developer tools",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "ux",
+      "source": "./plugins/ux",
+      "description": "Comprehensive UX design skills: research, information architecture, interaction design, visual design, and strategy orchestration using Double Diamond methodology",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft",
+        "email": "contact@teslasoft.de"
+      },
+      "category": "design",
+      "keywords": ["ux", "design", "research", "information-architecture", "interaction-design", "visual-design", "strategy"],
+      "license": "MIT"
+    },
+    {
+      "name": "auth-pattern",
+      "source": "./plugins/auth-pattern",
+      "description": "Enterprise authentication and authorization patterns including JWT, role-based access control (RBAC), and realm-based permissions for web applications",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "development",
+      "keywords": ["authentication", "authorization", "jwt", "rbac", "security", "session-management"],
+      "license": "MIT"
+    },
+    {
+      "name": "collab",
+      "source": "./plugins/collab",
+      "description": "Track collaboration state between Claude sessions using git branches. Enables seamless context switching for multi-session work, handoffs, and publishing",
+      "version": "2.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "productivity",
+      "keywords": ["git", "branch", "collaboration", "session", "checkpoint", "resume", "publish"],
+      "license": "MIT"
+    },
+    {
+      "name": "context-budget",
+      "source": "./plugins/context-budget",
+      "description": "Manage context efficiently in long conversations using progressive disclosure and tiered loading. Use when hitting context limits or optimizing token usage",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "productivity",
+      "keywords": ["context", "tokens", "progressive-disclosure", "context-window", "optimization"],
+      "license": "MIT"
+    },
+    {
+      "name": "skill-design",
+      "source": "./plugins/skill-design",
+      "description": "Design agent skills using the 10-step Skill Design Loop (SDL). Create reusable, portable agent capabilities with progressive disclosure and security hardening",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "development",
+      "keywords": ["skill", "agent", "sdl", "design", "methodology", "progressive-disclosure"],
+      "license": "MIT"
+    },
+    {
+      "name": "repomix",
+      "source": "./plugins/repomix",
+      "description": "Pack codebases into AI-friendly XML/Markdown bundles for context loading. Supports auto-discovery, segmented bundles, and compression for code review and debugging",
+      "version": "2.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "developer-tools",
+      "keywords": ["repomix", "bundle", "codebase", "context", "code-review"],
+      "license": "MIT"
+    },
+    {
+      "name": "e2e",
+      "source": "./plugins/e2e",
+      "description": "E2E testing workflow with test-first development rules. Covers new features (test-first), test modifications (progressive testing), and refactoring (iterative testing)",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "development",
+      "keywords": ["e2e", "testing", "tdd", "playwright", "cypress", "jest"],
+      "license": "MIT"
+    },
+    {
+      "name": "idea",
+      "source": "./plugins/idea",
+      "description": "Control IntelliJ IDEA through MCP server. File operations, editor control, run configs, VCS status, and debugging for JetBrains IDE integration",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "developer-tools",
+      "keywords": ["idea", "intellij", "jetbrains", "ide", "mcp"],
+      "license": "MIT"
+    }
+  ]
+}

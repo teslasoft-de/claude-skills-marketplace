@@ -1,0 +1,12 @@
+{
+  "name": "ux",
+  "version": "1.0.0",
+  "description": "UX design skills: research, information architecture, interaction design, visual design, and strategy. Orchestrates user experience work across all competency areas.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": ["ux", "design", "research", "information-architecture", "interaction-design", "visual-design", "strategy"]
+}

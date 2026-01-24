@@ -1,0 +1,27 @@
+{
+  "id": "ux.orchestration",
+  "skillName": "orchestration",
+  "title": "UX Orchestration",
+  "version": "1.0.0",
+  "tags": [
+    "ux",
+    "user-experience",
+    "design-process",
+    "orchestration",
+    "double-diamond",
+    "agile-ux",
+    "parallel-execution",
+    "handoffs",
+    "competencies"
+  ],
+  "createdAt": "2026-01-24",
+  "updatedAt": "2026-01-24",
+  "entry": "SKILL.md",
+  "references": [
+    "references/process.md",
+    "references/orchestration.md",
+    "references/handoffs.md",
+    "references/competency-matrix.md"
+  ],
+  "dependsOn": []
+}
