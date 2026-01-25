@@ -2,23 +2,28 @@
 name: idea
 description: |
   Control IntelliJ IDEA through MCP server. File operations, editor control, run configs,
-  VCS status, debugging. Use when working with JetBrains IDEs, running tests from IDE,
-  or managing project structure. Keywords: idea, intellij, jetbrains, ide, mcp.
+  VCS status, debugging, scopes, file colors. Use when working with JetBrains IDEs, running
+  tests from IDE, managing project structure, or configuring file scopes.
+  Keywords: idea, intellij, jetbrains, ide, mcp, scopes, file colors.
 triggers:
   - /idea
   - /idea status
   - /idea files
   - /idea vcs
   - /idea run
+  - /idea scopes
   - intellij commands
   - jetbrains integration
+  - configure file scopes
+  - setup IDEA scopes
+  - file colors dark theme
 negative_triggers:
   - VS Code operations
   - vim/neovim editing
   - IDE not running or MCP server not connected
-version: 1.1.0
+version: 1.2.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-01-23
+last_updated: 2026-01-25
 ---
 
 # Skill: IntelliJ IDEA MCP Integration
@@ -100,6 +105,76 @@ The JetBrains MCP server must be configured and running:
 | Tool | Description |
 |------|-------------|
 | `wait` | Wait for specified milliseconds |
+
+---
+
+## Scopes & File Colors
+
+IntelliJ IDEA scopes provide powerful file filtering and visual organization capabilities.
+
+### Scope Configuration
+
+Scopes are stored in `.idea/scopes/*.xml` with the following format:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="DependencyValidationManager">
+  <scope name="Scope Name" pattern="file[ModuleName]:path//*" />
+</component>
+```
+
+### Scope Pattern Syntax
+
+| Pattern | Description |
+|---------|-------------|
+| `file[Module]:path//*` | Files in path recursively |
+| `file[Module]:path/*` | Files in path (no subdirs) |
+| `file:*.ext` | Files by extension |
+| `\|\|` | OR operator |
+| `&&` | AND operator |
+| `!` | NOT operator |
+| `$ScopeName` | Reference another scope |
+
+### File Colors Configuration
+
+File colors are configured in `.idea/workspace.xml` under `<component name="FileColors">`:
+
+```xml
+<component name="FileColors">
+  <fileColor scope="Scope Name" color="hexcode" />
+</component>
+```
+
+**Dark Theme Color Palette:**
+| Purpose | Hex | Description |
+|---------|-----|-------------|
+| Yellow | `4a4522` | Dark Olive |
+| Blue | `2e4a5a` | Dark Nordic |
+| Green | `2a4a3a` | Dark Forest |
+| Purple | `4a2a4a` | Dark Plum |
+| Orange | `5a3a1a` | Dark Amber |
+| Gray | `3a3a3a` | Dark Gray |
+| Cyan | `1a4a5a` | Dark Teal |
+
+### If `$ARGUMENTS` is "scopes":
+
+1. List existing scopes from `.idea/scopes/`
+2. Show current file colors from `.idea/workspace.xml`
+3. Suggest scope improvements based on project structure
+
+### If `$ARGUMENTS` is "scopes setup" or "scopes create":
+
+1. Analyze project structure (folder hierarchy)
+2. Create logical scope groupings
+3. Generate scope XML files in `.idea/scopes/`
+4. Configure file colors in workspace.xml
+5. Use dark theme colors by default
+
+### If `$ARGUMENTS` is "scopes colors":
+
+1. Read current file colors from workspace.xml
+2. Display color assignments
+3. Suggest adjustments for dark/light themes
 
 ## Command Handling
 
@@ -205,10 +280,15 @@ Common issues:
 
 ## Metadata
 
-**Last Updated:** 2026-01-23
-**Version:** 1.1.0
+**Last Updated:** 2026-01-25
+**Version:** 1.2.0
 **Author:** Christian Kusmanow / Claude
 **Scope:** Global
 **Changelog:**
+- v1.2.0: Added Scopes & File Colors capability
+  - Scope pattern syntax reference
+  - File colors configuration with dark theme palette
+  - `/idea scopes`, `/idea scopes setup`, `/idea scopes colors` commands
+  - PARA folder scoping example
 - v1.1.0: SDL compliance - Added YAML frontmatter with name, description, triggers, negative_triggers
 - v1.0.0: Initial release with JetBrains MCP integration
