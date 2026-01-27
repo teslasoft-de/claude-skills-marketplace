@@ -277,6 +277,7 @@ Before finalizing any skill, verify:
 - [SDL Rationale](references/sdl-rationale.md) - Why each step matters
 - [Exit Checklist](references/sdl-checklist.md) - Detailed validation
 - [Good Skill Example](references/examples/good-skill.md) - Well-designed skill
+- [Permission Patterns Example](references/examples/permission-patterns.md) - Real-world refactoring case study
 - [Anti-Patterns](references/examples/anti-patterns.md) - Common mistakes
 - [Skill Template](assets/skill-template.md) - Starter template
 
