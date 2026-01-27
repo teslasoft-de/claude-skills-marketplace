@@ -1,0 +1,3 @@
+[submodule "plugins/internal/ai/vault-release-cycle"]
+	path = plugins/internal/ai/vault-release-cycle
+	url = git@gitlab.com:teslasoft-de/ai/vault-release-cycle.git
