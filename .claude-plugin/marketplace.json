@@ -105,6 +105,18 @@
       "category": "developer-tools",
       "keywords": ["idea", "intellij", "jetbrains", "ide", "mcp"],
       "license": "MIT"
+    },
+    {
+      "name": "idea-tools",
+      "source": "./plugins/idea-tools",
+      "description": "Advanced IntelliJ IDEA automation: changelist management with project/PARA organization, module synchronization, and configuration backups. Integrates with collab skill for IDE context awareness.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "developer-tools",
+      "keywords": ["idea", "intellij", "changelist", "commit", "module-sync", "backup", "automation", "PARA", "project-organization"],
+      "license": "MIT"
     }
   ]
 }

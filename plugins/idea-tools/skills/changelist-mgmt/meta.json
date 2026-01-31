@@ -1,0 +1,16 @@
+{
+  "id": "idea-tools.changelist-mgmt",
+  "skillName": "changelist-mgmt",
+  "title": "IDEA Changelist Management",
+  "version": "1.0.0",
+  "tags": ["idea", "changelist", "commit", "project", "PARA", "organization", "collab"],
+  "createdAt": "2026-01-31",
+  "updatedAt": "2026-01-31",
+  "entry": "SKILL.md",
+  "references": [
+    "references/changelist-workflows.md",
+    "references/project-mapping.md",
+    "references/xml-format.md"
+  ],
+  "dependsOn": []
+}

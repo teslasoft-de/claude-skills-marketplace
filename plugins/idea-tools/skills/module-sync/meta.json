@@ -1,0 +1,15 @@
+{
+  "id": "idea-tools.module-sync",
+  "skillName": "module-sync",
+  "title": "IDEA Module Sync",
+  "version": "1.0.0",
+  "tags": ["idea", "module", "submodule", "PARA", "sync", "scope"],
+  "createdAt": "2026-01-31",
+  "updatedAt": "2026-01-31",
+  "entry": "SKILL.md",
+  "references": [
+    "references/module-xml-format.md",
+    "references/blacklist-patterns.md"
+  ],
+  "dependsOn": []
+}

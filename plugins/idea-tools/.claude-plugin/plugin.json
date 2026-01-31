@@ -1,0 +1,25 @@
+{
+  "name": "idea-tools",
+  "version": "1.0.0",
+  "description": "Advanced IntelliJ IDEA automation: changelist management with project/PARA organization, module synchronization, and configuration backups. Integrates with collab skill for IDE context awareness.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://gitlab.com/teslasoft-de/ai/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "idea",
+    "intellij",
+    "jetbrains",
+    "changelist",
+    "commit",
+    "module-sync",
+    "configuration",
+    "backup",
+    "automation",
+    "developer-tools",
+    "PARA",
+    "project-organization"
+  ]
+}

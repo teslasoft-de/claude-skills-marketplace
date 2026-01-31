@@ -1,0 +1,14 @@
+{
+  "id": "idea-tools.config-backup",
+  "skillName": "config-backup",
+  "title": "IDEA Config Backup",
+  "version": "1.0.0",
+  "tags": ["idea", "backup", "restore", "configuration", "safety"],
+  "createdAt": "2026-01-31",
+  "updatedAt": "2026-01-31",
+  "entry": "SKILL.md",
+  "references": [
+    "references/backup-format.md"
+  ],
+  "dependsOn": []
+}
