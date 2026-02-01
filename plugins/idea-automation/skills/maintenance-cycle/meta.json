@@ -1,0 +1,9 @@
+{
+  "name": "maintenance-cycle",
+  "version": "1.0.0",
+  "description": "Automated IDEA maintenance: backup, sync, scope generation, verify, report",
+  "triggers": ["/idea maintenance", "/idea maintain"],
+  "depends_on": ["idea-tools:config-backup", "idea-tools:module-sync"],
+  "tools_required": ["Read", "Write", "Bash"],
+  "author": "Christian Kusmanow / Claude"
+}

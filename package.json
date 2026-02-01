@@ -1,0 +1,23 @@
+{
+  "name": "@teslasoft/claude-skills-marketplace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Professional skills for Claude Code: UX design, authentication patterns, collaboration workflows, and developer tools",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.com/teslasoft-de/ai/claude-skills-marketplace"
+  },
+  "keywords": [
+    "claude-code",
+    "plugins",
+    "marketplace",
+    "skills",
+    "ux",
+    "developer-tools"
+  ]
+}

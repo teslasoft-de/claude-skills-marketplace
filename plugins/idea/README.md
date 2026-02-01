@@ -1,27 +1,69 @@
 # IntelliJ IDEA Plugin
 
-Control IntelliJ IDEA through MCP server integration for Claude agents.
+Complete IntelliJ IDEA integration for Claude agents through MCP server.
 
 ## Overview
 
-The IDEA plugin enables Claude to interact directly with JetBrains IntelliJ IDEA through the Model Context Protocol (MCP) server. It provides file operations, editor control, run configurations, VCS status, and debugging capabilities.
+The IDEA plugin provides comprehensive IDE control and automation:
 
-## Features
+| Skill | Description |
+|-------|-------------|
+| **mcp-tools** | Base MCP server integration: file ops, editor, VCS, debugging, scopes |
+| **idea-tools** | Advanced automation: changelist management, module sync, config backup |
 
-- **File Operations**: Create, read, replace, search files
-- **Editor Control**: Open files, get/replace selected text
-- **Run Configurations**: Execute and manage run configs
-- **VCS Integration**: Git status, commit search
-- **Debugging**: Breakpoint management
-- **Terminal Access**: Execute commands in IDE terminal
+## Skills
+
+### mcp-tools (Base Integration)
+
+Control IntelliJ IDEA through the Model Context Protocol server.
+
+**Commands:**
+```
+/idea                    # Show IDE status
+/idea files              # List open files
+/idea tree               # Project structure
+/idea vcs                # Git status
+/idea scopes             # File scopes & colors
+/idea open <path>        # Open file
+/idea run <config>       # Run configuration
+/idea search <query>     # Search in files
+```
+
+**Capabilities:**
+- File operations (create, read, replace, search)
+- Editor control (open, select, replace text)
+- Run configurations & debugging
+- VCS integration (status, commit search)
+- Scopes & file colors configuration
+
+### idea-tools (Advanced Automation)
+
+Extended automation capabilities for project organization.
+
+**Commands:**
+```
+/idea changelist              # Changelist status
+/idea changelist organize     # Organize by project/PARA
+/idea changelist create NAME  # Create changelist
+/idea changelist generate     # Generate commit messages
+/idea sync-modules            # Sync with Git submodules
+/idea backup                  # Create config backup
+/idea restore                 # List/restore backups
+```
+
+**Capabilities:**
+- Changelist organization by project ID (P1-P24) and PARA folders
+- Module synchronization with Git submodules
+- Rolling configuration backups
+- Collab skill integration for context export
 
 ## Installation
 
 ```bash
 # Clone the marketplace
-git clone https://github.com/teslasoft-de/claude-skills-marketplace.git
+git clone https://gitlab.com/teslasoft-de/ai/claude-skills-marketplace.git
 
-# Copy plugin to your Claude skills directory
+# Copy plugin to your Claude plugins directory
 cp -r plugins/idea ~/.claude/plugins/
 ```
 
@@ -38,37 +80,7 @@ The JetBrains MCP server must be configured and running:
    ```
 3. The port can be found in Claude Desktop config under `IJ_MCP_SERVER_PORT`
 
-## Usage
-
-### Commands
-
-| Command | Action |
-|---------|--------|
-| `/idea` | Show IDE status and open files |
-| `/idea status` | Show current IDE status |
-| `/idea files` | List all open files |
-| `/idea tree` | Show project structure |
-| `/idea vcs` | Show Git status |
-| `/idea run <config>` | Run a configuration |
-| `/idea search <query>` | Search in files |
-| `/idea help` | Show this help |
-
-### Examples
-
-```
-/idea                    # Show IDE status and open files
-/idea files              # List all open files
-/idea tree               # Show project structure
-/idea vcs                # Show Git status
-/idea open src/main.ts   # Open a specific file
-/idea run "Debug App"    # Run a configuration
-/idea search TODO        # Search for TODO in all files
-/idea find config        # Find files with "config" in name
-/idea terminal npm test  # Run npm test in terminal
-/idea current            # Show current file content
-```
-
-## Available Tools
+## Available MCP Tools
 
 ### File Operations
 
@@ -124,6 +136,10 @@ Common issues:
 - **Port mismatch**: Check `IJ_MCP_SERVER_PORT` in claude_desktop_config.json
 - **IDE not running**: Start IntelliJ IDEA and ensure MCP Server plugin is enabled
 - **Plugin disabled**: Go to Settings > Plugins > MCP Server and enable it
+
+## Related Plugins
+
+- **idea-tools**: Extended IDEA automation (changelist-mgmt, module-sync, config-backup)
 
 ## License
 

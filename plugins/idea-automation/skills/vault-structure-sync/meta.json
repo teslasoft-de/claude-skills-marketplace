@@ -1,0 +1,9 @@
+{
+  "name": "vault-structure-sync",
+  "version": "1.0.0",
+  "description": "PARA-specific IDEA sync for Obsidian vaults: modules, groups, scopes",
+  "triggers": ["/idea vault-sync", "/idea para-sync"],
+  "depends_on": ["idea-tools:module-sync"],
+  "tools_required": ["Read", "Write", "Bash"],
+  "author": "Christian Kusmanow / Claude"
+}

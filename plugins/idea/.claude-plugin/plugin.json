@@ -1,12 +1,27 @@
 {
   "name": "idea",
-  "version": "1.0.0",
-  "description": "Control IntelliJ IDEA through MCP server. File operations, editor control, run configs, VCS status, debugging. Use when working with JetBrains IDEs, running tests from IDE, or managing project structure.",
+  "version": "2.0.0",
+  "description": "Complete IntelliJ IDEA integration for Claude agents. Base MCP server integration (mcp-tools) plus advanced automation (idea-tools) for changelist management, module synchronization, and configuration backups.",
   "author": {
     "name": "Teslasoft",
     "email": "contact@teslasoft.de"
   },
-  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "repository": "https://gitlab.com/teslasoft-de/ai/claude-skills-marketplace",
   "license": "MIT",
-  "keywords": ["idea", "intellij", "jetbrains", "ide", "mcp", "editor", "vcs", "debugging"]
+  "keywords": [
+    "idea",
+    "intellij",
+    "jetbrains",
+    "ide",
+    "mcp",
+    "editor",
+    "vcs",
+    "debugging",
+    "changelist",
+    "module-sync",
+    "backup",
+    "automation",
+    "scopes",
+    "file-colors"
+  ]
 }

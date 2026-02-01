@@ -1,0 +1,9 @@
+{
+  "name": "project-onboarding",
+  "version": "1.0.0",
+  "description": "New project IDEA setup: discover, create modules, groups, scopes, changelists, backup",
+  "triggers": ["/idea onboard", "/idea setup", "/idea init"],
+  "depends_on": ["idea-tools:module-sync", "idea-tools:config-backup", "idea-tools:changelist-mgmt"],
+  "tools_required": ["Read", "Write", "Bash"],
+  "author": "Christian Kusmanow / Claude"
+}

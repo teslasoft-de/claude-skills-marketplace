@@ -1,5 +1,5 @@
 ---
-name: idea
+name: mcp-tools
 description: |
   Control IntelliJ IDEA through MCP server. File operations, editor control, run configs,
   VCS status, debugging, scopes, file colors. Use when working with JetBrains IDEs, running
@@ -21,9 +21,10 @@ negative_triggers:
   - VS Code operations
   - vim/neovim editing
   - IDE not running or MCP server not connected
-version: 1.2.0
+version: 1.0.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-01-25
+last_updated: 2026-01-31
+migrated_from: .claude/skills/idea v2.0.0
 ---
 
 # Skill: IntelliJ IDEA MCP Integration
@@ -278,17 +279,18 @@ Common issues:
 - **IDE not running**: Start IntelliJ IDEA and ensure MCP Server plugin is enabled
 - **Plugin disabled**: Go to Settings > Plugins > MCP Server and enable it
 
+## References
+
+- [Scopes Guide](references/scopes-guide.md) - Complete guide to IDEA scopes and file colors
+
+---
+
 ## Metadata
 
-**Last Updated:** 2026-01-25
-**Version:** 1.2.0
-**Author:** Christian Kusmanow / Claude
-**Scope:** Global
-**Changelog:**
-- v1.2.0: Added Scopes & File Colors capability
-  - Scope pattern syntax reference
-  - File colors configuration with dark theme palette
-  - `/idea scopes`, `/idea scopes setup`, `/idea scopes colors` commands
-  - PARA folder scoping example
-- v1.1.0: SDL compliance - Added YAML frontmatter with name, description, triggers, negative_triggers
-- v1.0.0: Initial release with JetBrains MCP integration
+```yaml
+author: Christian Kusmanow / Claude
+version: 1.0.0
+last_updated: 2026-01-31
+migrated_from: .claude/skills/idea v2.0.0
+change_surface: references/ (scopes guide, tool updates)
+```

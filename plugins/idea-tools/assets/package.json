@@ -1,0 +1,19 @@
+{
+  "name": "idea-tools-assets",
+  "version": "1.0.0",
+  "description": "TypeScript assets for idea-tools plugin - IDEA automation",
+  "main": "main.ts",
+  "scripts": {
+    "sync": "ts-node main.ts --sync",
+    "backup": "ts-node main.ts --backup",
+    "restore": "ts-node main.ts --restore",
+    "list-backups": "ts-node main.ts --list-backups"
+  },
+  "dependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.10"
+  }
+}

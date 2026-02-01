@@ -117,6 +117,18 @@
       "category": "developer-tools",
       "keywords": ["idea", "intellij", "changelist", "commit", "module-sync", "backup", "automation", "PARA", "project-organization"],
       "license": "MIT"
+    },
+    {
+      "name": "idea-automation",
+      "source": "./plugins/idea-automation",
+      "description": "High-level IDEA automation workflows: maintenance cycles, project onboarding, and vault structure synchronization. Orchestrates idea-tools for complex multi-step operations.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "developer-tools",
+      "keywords": ["idea", "automation", "orchestration", "workflow", "maintenance", "onboarding", "PARA", "vault"],
+      "license": "MIT"
     }
   ]
 }
