@@ -215,6 +215,8 @@ required_confirmations:
 
 ### Step 9: Spec Compliance and Validation
 
+#### 9a: Agent Skills Specification (Cross-Provider Best Practices)
+
 Verify against [Agent Skills Specification](https://agentskills.io/specification):
 
 - [ ] `name` format valid and matches folder name
@@ -224,7 +226,42 @@ Verify against [Agent Skills Specification](https://agentskills.io/specification
 - [ ] File references one level deep
 - [ ] Relative paths used correctly
 
-**Validation command**: `skills-ref validate <path>` (when available)
+#### 9b: Claude Code Schema Validation (Runtime Check)
+
+**CRITICAL: Always run before committing.**
+
+```bash
+# Validate plugin manifest
+claude plugin validate "path/to/plugin"
+
+# Validate marketplace (validates all plugins)
+claude plugin validate "path/to/marketplace"
+```
+
+**Claude Code plugin.json schema** - Only these fields are recognized:
+```json
+{
+  "name": "string (required, kebab-case)",
+  "version": "string (semver)",
+  "description": "string (required)",
+  "author": { "name": "string", "email": "string" },
+  "repository": "string (URL)",
+  "license": "string",
+  "keywords": ["array", "of", "strings"]
+}
+```
+
+**Fields NOT in Claude Code schema** (will fail validation):
+- `depends_on`, `dependencies`, `requires` - Document in description instead
+- Custom/extended fields - Schema is strict
+
+**If validation fails**: Check error for "Unrecognized key", remove field, re-validate.
+
+#### Combined Validation Checklist
+
+- [ ] Passes agentskills.io spec requirements
+- [ ] Passes `claude plugin validate` command
+- [ ] No unrecognized keys in plugin.json
 
 ### Step 10: Maintainability and Lifecycle
 
@@ -250,6 +287,7 @@ Before finalizing any skill, verify:
 - [ ] **Trigger quality**: positive + negative prompts documented
 - [ ] **Evaluation readiness**: definition of done + deterministic checks defined
 - [ ] **Security posture**: least privilege, confirmations for destructive actions, trust boundaries explicit
+- [ ] **Runtime validation**: `claude plugin validate` passes (REQUIRED before commit)
 
 ---
 
@@ -277,7 +315,6 @@ Before finalizing any skill, verify:
 - [SDL Rationale](references/sdl-rationale.md) - Why each step matters
 - [Exit Checklist](references/sdl-checklist.md) - Detailed validation
 - [Good Skill Example](references/examples/good-skill.md) - Well-designed skill
-- [Permission Patterns Example](references/examples/permission-patterns.md) - Real-world refactoring case study
 - [Anti-Patterns](references/examples/anti-patterns.md) - Common mistakes
 - [Skill Template](assets/skill-template.md) - Starter template
 
@@ -287,8 +324,11 @@ Before finalizing any skill, verify:
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.0.0
-last_updated: 2026-01-23
+version: 1.1.0
+last_updated: 2026-02-01
 source: Agent Skills Reference (00_Inbox/Agent Skills Reference.txt)
 spec_reference: https://agentskills.io/specification
+changelog:
+  - "1.1.0: Added Claude Code plugin validation (Step 9b) - fixes depends_on schema issue"
+  - "1.0.0: Initial SDL methodology"
 ```
