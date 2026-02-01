@@ -1,14 +1,13 @@
 {
   "name": "idea-automation",
   "version": "1.0.0",
-  "description": "High-level IDEA automation workflows. Orchestrates idea-tools for maintenance cycles, project onboarding, and vault structure sync.",
+  "description": "High-level IDEA automation workflows. Orchestrates idea-tools for maintenance cycles, project onboarding, and vault structure sync. Requires: idea-tools plugin.",
   "author": {
     "name": "Teslasoft",
     "email": "contact@teslasoft.de"
   },
   "repository": "https://gitlab.com/teslasoft-de/ai/claude-skills-marketplace",
   "license": "MIT",
-  "depends_on": ["idea-tools"],
   "keywords": [
     "idea",
     "automation",
