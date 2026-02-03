@@ -40,6 +40,10 @@ Invoke the skill using any of these triggers:
 - "create a new skill"
 - "design an agent skill"
 - "build a skill for"
+- `/heuristic-template`
+- `/iterative-doc-gen`
+- "setup document generation"
+- "create evaluation rubric"
 
 ## The 10-Step SDL
 
@@ -67,6 +71,7 @@ Invoke the skill using any of these triggers:
 | Skill | Description |
 |-------|-------------|
 | `skill-design` | Meta-skill for designing new agent skills |
+| `heuristic-template` | Setup iterative document generation under rubric-based evaluation |
 
 ## References
 
