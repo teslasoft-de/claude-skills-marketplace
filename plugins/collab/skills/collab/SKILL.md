@@ -21,9 +21,9 @@ negative_triggers:
   - simple one-off tasks without tracking
   - work already on master
   - non-git repositories
-version: 2.0.0
+version: 2.1.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-01-23
+last_updated: 2026-02-05
 ---
 
 # Collaboration State Management
@@ -110,7 +110,7 @@ See [Integrations Reference](references/integrations.md) for details.
 
 | Issue | Recovery |
 |-------|----------|
-| Fast-forward fails | Rebase branch: `git rebase master`, then retry publish |
+| Fast-forward fails | Rebase: `git fetch origin master && git rebase origin/master`, then retry |
 | Working directory dirty | Run `/collab save` first or stash changes |
 | Branch not found | Check spelling, use `/collab list` to see available branches |
 | Agenda update fails | Non-blocking; run `/teslasoft update-agenda` manually |
@@ -121,7 +121,10 @@ See [Integrations Reference](references/integrations.md) for details.
 
 - **Required tools:** Bash (git commands), Read, Write
 - **Confirmations:** Required for `/collab abandon` (destructive)
-- **Safe defaults:** Uses `--force-with-lease` (not `--force`), `--ff-only` merges
+- **Safe defaults:**
+  - Uses `--force-with-lease` (not `--force`)
+  - Publish uses remote-only push (`git push origin branch:master`) - never checks out master locally
+  - Fast-forward only - no merge commits
 
 ---
 
@@ -150,14 +153,19 @@ See [Integrations Reference](references/integrations.md) for details.
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 2.0.0
-last_updated: 2026-01-23
+version: 2.1.0
+last_updated: 2026-02-05
 change_surface: references/ (command details, examples)
 extension_points: references/command-handlers.md (new commands)
 ```
 
 ### Changelog
 
+- **v2.1.0** (2026-02-05): Safe publish procedure
+  - Publish now uses remote-only push (`git push origin branch:master`)
+  - Never checks out master locally - prevents inconsistent state on failure
+  - Local master ref updated via `git fetch origin master:master` after success
+  - Updated error messages with safer rebase instructions
 - **v2.0.0** (2026-01-23): SDL migration - Progressive disclosure structure
   - Split 900-line monolith into SKILL.md (~150 lines) + 5 references
   - Added YAML frontmatter with triggers and negative_triggers

@@ -164,30 +164,47 @@ Summary:
 
 ## /collab publish
 
-**Fast-forward merge to master and cleanup:**
+**Safe remote-only fast-forward merge to master and cleanup:**
+
+> **Safety Principle:** Never checkout master locally. Push directly to remote to avoid leaving local repo in bad state if something fails.
 
 1. Ensure all changes are committed
 2. Store current branch name: `git branch --show-current`
-3. **[Vault Only] Run Agenda Update (Pre-Merge):**
+3. **Detect remote name** (repos may use `origin`, `GitLab`, `GitHub`, etc.):
+   ```bash
+   REMOTE=$(git remote | head -1)  # Use first available remote
+   ```
+4. Ensure branch is pushed to remote: `git push $REMOTE <branch-name>`
+5. **[Vault Only] Run Agenda Update (Pre-Merge):**
    - Detect if working directory is vault (`D:\TeamProjects\Teslasoft\Vault\Teslasoft`)
    - If vault: Execute inline agenda update (see Vault-Specific section below)
-   - Amend last commit to include teslasoft.md: `git add .claude/skills/teslasoft.md && git commit --amend --no-edit`
-4. Switch to master: `git checkout master`
-5. Pull latest: `git pull origin master`
-6. Fast-forward merge (NO merge commits): `git merge <branch-name> --ff-only`
-   - If fast-forward fails (branches have diverged), abort and report error
-   - User must rebase the feature branch first: `git rebase master`
-7. Push master: `git push origin master`
+   - Amend and push: `git add .claude/skills/teslasoft.md && git commit --amend --no-edit && git push $REMOTE <branch-name> --force-with-lease`
+6. **Push to master (remote-only, no local checkout):**
+   ```bash
+   git push $REMOTE <branch-name>:master
+   ```
+   - This performs a fast-forward on the remote only
+   - If fast-forward fails (branches have diverged), command fails safely
+   - Local repo state is unchanged on failure
+   - User must rebase first: `git rebase $REMOTE/master && git push $REMOTE <branch-name> --force-with-lease`
+7. Update local master ref (optional, without checkout):
+   ```bash
+   git fetch $REMOTE master:master
+   ```
 8. **[Vault Only] Sync to Global Locations:**
    - Windows: `copy ".claude\skills\teslasoft.md" "C:\Users\Chris\.claude\skills\teslasoft\SKILL.md"`
    - WSL: `wsl -e bash -c "cp '/mnt/c/Users/Chris/.claude/skills/teslasoft/SKILL.md' ~/.claude/skills/teslasoft/SKILL.md"`
 9. **[Vault Only] Refresh Repomix Bundle:**
    - Run repomix to create fresh vault-bundle.xml
 10. Delete feature branch locally: `git branch -d <branch-name>`
-11. Delete feature branch remotely: `git push origin --delete <branch-name>`
-12. Report completion
+11. Delete feature branch remotely: `git push $REMOTE --delete <branch-name>`
+12. Switch back to master: `git checkout master`
+13. Report completion
 
-**IMPORTANT:** Never use `--no-ff`. Always use `--ff-only` to maintain linear history.
+**IMPORTANT:**
+- Never use `--no-ff`. Always require fast-forward to maintain linear history.
+- Never checkout master before the push succeeds. This prevents leaving local repo in inconsistent state.
+- Use `git push origin <branch>:master` for safe remote-only merge.
 
 ### Vault-Specific: Agenda Auto-Update (Pre-Merge)
 
@@ -237,12 +254,18 @@ Publishing collaboration to master...
 
 ERROR: Cannot fast-forward merge. Branches have diverged.
 
-To fix, rebase your branch onto master:
-  git checkout project/P16/plan
-  git rebase master
+Remote master has commits not in your branch. To fix:
+
+  # Fetch and rebase onto remote master
+  git fetch origin master
+  git rebase origin/master
+
+  # Force-push rebased branch (safe, uses lease)
   git push origin project/P16/plan --force-with-lease
 
 Then run `/collab publish` again.
+
+Note: Your local repo is unchanged - safe to retry after rebase.
 ```
 
 **Example (success - vault repo with agenda + repomix):**
@@ -255,16 +278,23 @@ Publishing collaboration to master...
 Updating agenda...
 ✓ Goals: 3 (1 active, 2 planning)
 ✓ Projects: 20 (9 active, 1 on-hold, 1 pending, 4 planning, 4 completed)
-✓ Agenda v1.8.0 included in merge
+✓ Agenda v1.8.0 amended to branch
 
-Fast-forward: project/P16/plan -> master (15 commits)
-Pushed: origin/master
-Synced: Windows Global + WSL
+Pushing to master (remote-only)...
+✓ git push origin project/P16/plan:master
+✓ Fast-forward: 15 commits merged
+
+Syncing...
+✓ Local master ref updated
+✓ Windows Global synced
+✓ WSL synced
 
 Refreshing bundles...
 ✓ vault-bundle.xml (78 files, ~67K tokens)
 
-Cleaned: Deleted project/P16/plan (local + remote)
+Cleanup...
+✓ Deleted project/P16/plan (local + remote)
+✓ Switched to master
 
 Collaboration published successfully!
 ```
