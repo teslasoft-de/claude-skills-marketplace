@@ -58,7 +58,7 @@ $changelists = @{
     )
 
     "6-P22-release" = @(
-        ".claude/skills/release-cycle/"
+        ".claude/skills/release-cycle-v2/"
         ".claude/skills/e2e/"
         ".claude/skills/progress/"
         "00_Dashboard/Harness-Control-Dashboard.md"
@@ -152,11 +152,11 @@ $gitignoreFiles = @(
     "nul"
     "pnpm-lock.yaml"
     "ProjectStructureConfig.xml"
-    ".claude/skills/release-cycle/assets/package-lock.json"
-    ".claude/skills/release-cycle/assets/e2e/reports/"
-    ".claude/skills/release-cycle/assets/e2e/test-results/"
-    ".claude/skills/release-cycle/assets/e2e/snapshots/"
-    ".claude/skills/release-cycle/assets/test-results/"
+    ".claude/skills/release-cycle-v2/package-lock.json"
+    ".claude/skills/release-cycle-v2/e2e/reports/"
+    ".claude/skills/release-cycle-v2/e2e/test-results/"
+    ".claude/skills/release-cycle-v2/e2e/snapshots/"
+    ".claude/skills/release-cycle-v2/test-results/"
 )
 
 Write-Host "CHANGELISTS TO CREATE:" -ForegroundColor Yellow

@@ -45,7 +45,7 @@ Complete mapping of files to projects for changelist organization.
 | context-budget | P19 | `.claude/skills/context-budget/` |
 | auth-pattern | P19 | `.claude/skills/auth-pattern/` |
 | prompt-template | P19 | `.claude/skills/prompt-template/` |
-| release-cycle | P22 | `.claude/skills/release-cycle/` |
+| release-cycle | P22 | `.claude/skills/release-cycle-v2/` |
 | idea | P17 | `.claude/skills/idea/` |
 | idea-automation | P17 | `.claude/skills/idea-automation/` |
 | vault-automation | P23 | `.claude/skills/vault-automation/` |
