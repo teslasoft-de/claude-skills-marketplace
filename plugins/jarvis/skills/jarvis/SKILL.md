@@ -1,3 +1,25 @@
+---
+name: jarvis
+description: |
+  AI assistant layer for the Teslasoft harness. Reads pre-collected state from
+  the Drone sidecar, surfaces alerts, answers ad-hoc queries, and provides
+  instant dashboard data.
+triggers:
+  - /jarvis
+  - /jarvis status
+  - /jarvis alerts
+  - /jarvis query
+  - /jarvis collect
+  - /jarvis health
+  - /jarvis dashboard
+  - /jarvis monitor
+  - /jarvis policies
+negative_triggers:
+  - git operations
+  - project creation
+  - real-time monitoring
+---
+
 # Jarvis
 
 Nikola's AI assistant layer -- reads pre-collected state from the Drone sidecar,
