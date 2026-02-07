@@ -1,0 +1,23 @@
+{
+  "name": "jarvis",
+  "version": "1.0.0",
+  "description": "AI assistant layer for the Teslasoft harness. Reads pre-collected state from the Drone sidecar, surfaces alerts, answers ad-hoc queries, and replaces manual data collection in dashboard workflows.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "jarvis",
+    "monitoring",
+    "alerts",
+    "dashboard",
+    "telemetry",
+    "drone",
+    "ollama",
+    "state",
+    "harness",
+    "orchestration"
+  ]
+}
