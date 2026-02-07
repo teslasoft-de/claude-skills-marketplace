@@ -106,9 +106,29 @@ jarvis/
             └── state-schema.md # state.json field docs
 ```
 
+## Testing
+
+The Jarvis sidecar has comprehensive test coverage across three tiers:
+
+| Tier | File | Tests | Description |
+|------|------|-------|-------------|
+| Unit | `coordination/drone/lib/jarvis/jarvis.test.js` | 40 | AlertEngine, OllamaTasks, JarvisCollector, HTTP endpoints |
+| Unit (SQLite) | Same file, SQLite section | 10 | SQLite extraction, shape matching, fallback to Ollama |
+| **Pipeline E2E** | `coordination/drone/lib/pipeline.e2e.test.js` | 6 | **Full integration:** file → event → Ollama → Jarvis state |
+
+The **pipeline E2E test** is the only test that validates the complete event-driven flow end-to-end:
+
+```
+File creation → TOOL_POST event → Watcher → Commit Drone buffer
+    → Ollama commit message → Jarvis collect → state.json persistence
+```
+
+Run: `pnpm test:pipeline` (requires Drone + Ollama running)
+
 ## Related
 
 - `coordination/drone/lib/jarvis/` — Drone sidecar module (collector, alert engine, Ollama tasks)
+- `coordination/drone/lib/pipeline.e2e.test.js` — Full pipeline E2E test
 - `coordination/jarvis/state.json` — Pre-collected state (written by sidecar)
 - `coordination/jarvis/alerts.jsonl` — Alert history
 - `.claude/skills/dashboard/` — Dashboard V2 skill (primary consumer)
