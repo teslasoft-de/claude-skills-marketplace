@@ -31,7 +31,7 @@ surfaces alerts, answers ad-hoc queries, and provides instant dashboard data.
 - Checking service health, inbox count, or telemetry metrics
 - Reviewing and resolving alerts (P0-P3 priority)
 - Answering ad-hoc questions about vault state
-- Dashboard Phase 1 data collection (replaces manual Ollama calls)
+- Dashboard Phase 1 data collection (SQLite-backed, <500ms)
 - Any role needing a quick system status brief
 
 ## When NOT to Use
@@ -39,8 +39,7 @@ surfaces alerts, answers ad-hoc queries, and provides instant dashboard data.
 - Creating or modifying projects/goals (use vault templates)
 - Git operations (use collab skill)
 - Real-time monitoring (use drone TUI directly)
-- When drone sidecar is not running AND you need telemetry/thread data
-  (direct tools fallback handles services/inbox/git only)
+- When drone sidecar is not running (direct tools fallback handles services/inbox/git only)
 
 ## Commands
 
@@ -108,7 +107,7 @@ surfaces alerts, answers ad-hoc queries, and provides instant dashboard data.
 ### For `/jarvis collect`
 
 1. Call: `POST http://localhost:3737/jarvis/collect`
-2. Wait for response (may take 7-30s depending on Ollama availability)
+2. Wait for response (typically <1s with SQLite extraction)
 3. Render updated status brief
 
 ### For `/jarvis health`
@@ -147,18 +146,20 @@ When the drone sidecar is unreachable:
 1. Try: Read coordination/jarvis/state.json
    → If exists and < 5 min old: use (mark as "cached")
    → If exists and > 5 min old: use with warning "stale data"
+   → Note: state.json now includes full telemetry/thread/agent data
+     from SQLite, so cached data is comprehensive
 
-2. Try: Direct tools fallback (no Ollama, no drone)
+2. Try: Direct tools fallback (no drone)
    → Services: curl health endpoints directly
    → Inbox: Glob 00_Inbox/**/*.md, count results
    → Git: Bash git branch + git status
-   → Telemetry: NOT AVAILABLE (requires Ollama)
-   → Threads: NOT AVAILABLE (requires Ollama parsing)
-   → Agents: Read coordination/agent-state/*.md frontmatter
+   → Telemetry: NOT AVAILABLE (requires drone + SQLite)
+   → Threads: NOT AVAILABLE (requires drone + SQLite)
+   → Agents: NOT AVAILABLE (requires drone + SQLite)
 
 3. Render with limitations noted:
    "Drone offline -- showing direct checks only.
-    Telemetry and thread data unavailable."
+    Telemetry, thread, and agent data unavailable."
 ```
 
 ## Alert Priorities
@@ -176,12 +177,86 @@ Escalation: P3 -> P2 (30 min) -> P1 (1 hour). P1 never auto-promotes to P0.
 
 | Failure | Fallback |
 |---------|----------|
-| Drone unreachable | Use cached state.json, then direct tools |
+| Drone unreachable | Use cached state.json (now has full data), then direct tools |
 | state.json missing | Force collect, or direct tools |
 | state.json malformed | Direct tools fallback |
-| Ollama unavailable | state.json has partial data (no threads/agents/telemetry) |
+| SQLite unavailable | Ollama extraction (legacy), or nulls for telemetry/threads/agents |
+| Ollama unavailable | No impact on collection (SQLite handles all extraction); only `/jarvis query` degraded |
 | Alert endpoint fails | Read alerts.jsonl directly |
 | Query endpoint fails | Answer from state.json best-effort |
+
+## Architecture
+
+### Data Flow
+
+```
+  state.jsonl ─→ StateWatcher ─→ SQLite (telemetry.db)
+                                      │
+                                      ▼
+                             JarvisCollector.collect()
+                              ┌───────┴───────┐
+                              │               │
+                    Step 1: Direct      Step 2: SQLite
+                    ─────────────       ──────────────
+                    _checkDrone()       _extractTelemetryFromDb()
+                    _checkRcWatcher()   _extractThreadsFromDb()
+                    _checkPlugin()      _extractAgentsFromDb()
+                    _collectInbox()         │
+                    _collectGit()           │ uses database.js
+                              │             │ exports directly
+                              └──────┬──────┘
+                                     ▼
+                              state.json ─→ AlertEngine ─→ alerts.jsonl
+                                     │
+                                     ▼
+                              Dashboard / HTTP API
+```
+
+### Extraction Strategy: Direct Imports vs Drone HTTP API
+
+The collector runs **in-process** inside the drone (as a sidecar). It uses direct
+`database.js` function imports rather than the drone's HTTP API endpoints for three reasons:
+
+1. **No self-fetch deadlock.** HTTP self-fetch (`fetch('http://localhost:3737/...')`)
+   causes event loop contention when the caller and server share the same Node.js
+   process. This was a known bug that led to the `healthCheck` injection pattern.
+   Direct function calls avoid the network layer entirely.
+
+2. **Different data sources.** The drone HTTP endpoints serve different stores:
+   - `GET /agents` reads from `AgentRegistry` (in-memory, ephemeral)
+   - `GET /threads` reads from `thread-queue.json` (file-based, legacy)
+   - SQLite `agents` and `thread_queue` tables are the persistent, migrated versions
+
+3. **No serialization overhead.** Direct calls return JS objects. HTTP would serialize
+   to JSON, send over TCP loopback, then deserialize -- adding ~10ms per call for
+   data that's already in the same V8 heap.
+
+### Extraction Performance
+
+| Source | Method | Latency |
+|--------|--------|---------|
+| Telemetry | `getRecentEvents(200)` + `getEventsByType()` | ~5ms |
+| Threads | `getQueueState()` + `getCompletedToday()` | ~2ms |
+| Agents | `getAllAgents()` | ~1ms |
+| **Total extraction** | **3 synchronous SQLite calls** | **<10ms** |
+
+Compare: previous Ollama extraction was ~26s (3 sequential LLM calls at ~8s each).
+
+### Ollama Role After Migration
+
+Ollama is demoted to **query-only**. It is no longer used for data extraction during
+`collect()`. The only remaining Ollama integration is:
+
+- `POST /jarvis/query` -- ad-hoc natural language questions answered by the LLM
+  using `state.json` as context. This is the correct use case for an LLM (reasoning
+  over structured data) vs the old pattern (structured data extraction from text).
+
+### Legacy Fallback
+
+The old Ollama extraction methods (`_extractTelemetry`, `_extractThreads`,
+`_extractAgents`) are retained as a fallback for edge cases where the SQLite database
+is not available (e.g., standalone testing without `initDatabase()`). In normal drone
+operation, the database is always initialized before the collector starts.
 
 ## Security
 
@@ -199,9 +274,10 @@ Escalation: P3 -> P2 (30 min) -> P1 (1 hour). P1 never auto-promotes to P0.
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.0.0
+version: 1.1.0
 last_updated: 2026-02-07
 source: docs/plans/2026-02-07-jarvis-agent-design.md
+migration: docs/plans/2026-02-07-jarvis-sqlite-migration.md
 change_surface: references/ (command updates, schema changes)
 extension_points: references/commands.md (new commands)
 ```
