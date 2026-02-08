@@ -14,6 +14,8 @@ triggers:
   - /jarvis dashboard
   - /jarvis monitor
   - /jarvis policies
+  - /jarvis reviews
+  - /jarvis process
 negative_triggers:
   - git operations
   - project creation
@@ -55,6 +57,9 @@ surfaces alerts, answers ad-hoc queries, and provides instant dashboard data.
 | `/jarvis dashboard` | Full state for dashboard rendering (Nikola) | Nikola |
 | `/jarvis monitor` | Check sidecar monitoring loop status | Nikola |
 | `/jarvis policies` | Policy compliance report from telemetry | Nikola, Architect |
+| `/jarvis reviews` | Show pending review queue by role | Reviewer Roles |
+| `/jarvis process` | Trigger role-based review processing | Nikola |
+| `/jarvis process --dry-run` | Preview processing without modifying files | All |
 
 ## Procedure
 
@@ -137,6 +142,56 @@ surfaces alerts, answers ad-hoc queries, and provides instant dashboard data.
    - Warning count by policy_id
    - POLICY_BLOCK events (from telemetry event_counts)
    - Error rate
+
+### For `/jarvis reviews`
+
+1. Read `coordination/jarvis/state.json` → `review_queue.files`
+2. Import `review-router.js` → `routeReview()` to filter by current role
+3. Show pending files routed to the requesting role:
+   ```markdown
+   ### Pending Reviews (doc-specialist)
+
+   | File | Action | Status |
+   |------|--------|--------|
+   | .claude/skills/foo/SKILL.md | SDL compliance | pending |
+   ```
+
+### For `/jarvis process`
+
+1. Call: `POST http://localhost:3737/jarvis/reviews/process`
+   - Body: `{ "dry_run": false }` (or `true` for `--dry-run`)
+2. Response shape:
+   ```json
+   {
+     "processed": 3,
+     "auto_approved": 1,
+     "role_reviewed": 1,
+     "escalated": 1,
+     "errors": 0,
+     "files": [{ "path": "...", "gate": "...", "status": "...", "role": "..." }]
+   }
+   ```
+3. Render summary table with gate and role assignments
+
+### Review Routing Rules
+
+| Pattern | Target Role | Review Action |
+|---------|-------------|---------------|
+| `.claude/skills/**/*.md` | doc-specialist | SDL compliance, frontmatter validation |
+| `.claude/plugins/**/*.md` | developer | Manifest check, plugin structure validation |
+| `**/.prompts/*.prompt.md` | planner | Paradigm check, variable validation |
+| `10_Goals/G-*.md` | nikola | KR links, horizon verification |
+| `20_Projects/P*.md` | nikola | Goal link, status accuracy |
+
+### Auto-Approve Gates
+
+Changes classified into three gate levels by `classifyChange()`:
+
+| Gate | Condition | Action |
+|------|-----------|--------|
+| **auto-approve** | Whitespace-only, frontmatter-only, empty diff | `review_status: approved` (no role involvement) |
+| **role-review** | Content changes, new files (conservative default) | Route to target role, `review_status: reviewed` |
+| **escalate** | File deletions, new goals/projects | `review_status: needs-attention` + alert event |
 
 ## Fallback Strategy
 
@@ -274,8 +329,8 @@ operation, the database is always initialized before the collector starts.
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.1.0
-last_updated: 2026-02-07
+version: 1.2.0
+last_updated: 2026-02-08
 source: docs/plans/2026-02-07-jarvis-agent-design.md
 migration: docs/plans/2026-02-07-jarvis-sqlite-migration.md
 change_surface: references/ (command updates, schema changes)
