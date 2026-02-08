@@ -193,6 +193,45 @@ Changes classified into three gate levels by `classifyChange()`:
 | **role-review** | Content changes, new files (conservative default) | Route to target role, `review_status: reviewed` |
 | **escalate** | File deletions, new goals/projects | `review_status: needs-attention` + alert event |
 
+### Frontmatter Review Schema
+
+Jarvis manages review metadata as YAML frontmatter on changed documents:
+
+```yaml
+review_status: pending | reviewed | approved | needs-attention
+review_notes: "Latest observation from reviewing role"
+reviewed_by: doc-specialist    # Role that last reviewed
+reviewed_at: 2026-02-08T12:00:00Z
+review_history:
+  - date: 2026-02-08T12:00:00Z
+    role: doc-specialist
+    status: reviewed
+    note: "SDL compliance verified"
+```
+
+### Review Queue in state.json
+
+The collector scans frontmatter across watched paths and aggregates into `review_queue`:
+
+```json
+{
+  "review_queue": {
+    "pending": 3,
+    "reviewed": 5,
+    "approved": 12,
+    "needs_attention": 1,
+    "total_tracked": 21,
+    "files": [
+      { "path": ".claude/skills/foo/SKILL.md", "review_status": "pending" }
+    ]
+  }
+}
+```
+
+### Deprecation Note
+
+The original `/release-cycle` inbox-based review workflow (P19/P28) is **deprecated** as of P32 Phase 5. Use `/jarvis reviews` and `/jarvis process` instead. The RC Watcher file-watcher.ts now only posts events to Jarvis and updates frontmatter — inbox generation has been removed. Discord webhook notifications were decoupled from RC; future integration planned as a Jarvis webhook notifier for P1+ alerts (`DISCORD_WEBHOOK_URL` env var).
+
 ## Fallback Strategy
 
 When the drone sidecar is unreachable:
@@ -329,7 +368,7 @@ operation, the database is always initialized before the collector starts.
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.2.0
+version: 1.3.0
 last_updated: 2026-02-08
 source: docs/plans/2026-02-07-jarvis-agent-design.md
 migration: docs/plans/2026-02-07-jarvis-sqlite-migration.md
