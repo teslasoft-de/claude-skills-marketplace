@@ -14,6 +14,7 @@
     "/collab save",
     "/collab checkpoint",
     "/collab publish",
+    "/collab promote",
     "/collab resume",
     "/collab list",
     "/collab status",

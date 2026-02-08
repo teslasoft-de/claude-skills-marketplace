@@ -38,6 +38,43 @@ science/mcp-architecture  # Research exploration
 
 ---
 
+## Development Branch Strategy
+
+Feature branches merge through a two-stage flow:
+
+```
+feature/P3/parser ──► development ──► master
+project/P16/plan  ──┘   (stage)     (release)
+```
+
+### Branch Hierarchy
+
+| Branch | Purpose | Lifetime |
+|--------|---------|----------|
+| `master` | Stable release branch | Permanent |
+| `development` | Integration/staging branch | Permanent |
+| Feature branches | Work-in-progress | Temporary (deleted after publish) |
+
+### When to Use Development Branch
+
+- **Default:** All `/collab publish` commands target `development`
+- Feature branches accumulate in `development` until E2E validation passes
+- `/collab promote` merges `development` → `master` after validation
+
+### When to Skip Development
+
+- Repos without a `development` branch: use `/collab publish --target master`
+- Hotfixes that need immediate release: publish directly to master
+- Single-developer repos where staging adds no value
+
+### Key Rules
+
+- The `development` branch is **persistent** — never deleted after promote
+- Feature branches are deleted after publish (as before)
+- Both `development` and `master` maintain **linear history** (fast-forward only)
+
+---
+
 ## Source Code Repositories
 
 ```

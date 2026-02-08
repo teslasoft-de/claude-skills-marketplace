@@ -164,9 +164,16 @@ Summary:
 
 ## /collab publish
 
-**Safe remote-only fast-forward merge to master and cleanup:**
+**Safe remote-only fast-forward merge to target branch and cleanup:**
 
-> **Safety Principle:** Never checkout master locally. Push directly to remote to avoid leaving local repo in bad state if something fails.
+> **Safety Principle:** Never checkout the target branch locally. Push directly to remote to avoid leaving local repo in bad state if something fails.
+
+**Parse `--target` flag:**
+- If `--target <branch>` is provided, use that as `$TARGET`
+- Default: `$TARGET=development`
+- Common override: `--target master` (for repos without a development branch)
+
+**Procedure:**
 
 1. Ensure all changes are committed
 2. Store current branch name: `git branch --show-current`
@@ -179,17 +186,17 @@ Summary:
    - Detect if working directory is vault (`D:\TeamProjects\Teslasoft\Vault\Teslasoft`)
    - If vault: Execute inline agenda update (see Vault-Specific section below)
    - Amend and push: `git add .claude/skills/teslasoft.md && git commit --amend --no-edit && git push $REMOTE <branch-name> --force-with-lease`
-6. **Push to master (remote-only, no local checkout):**
+6. **Push to target branch (remote-only, no local checkout):**
    ```bash
-   git push $REMOTE <branch-name>:master
+   git push $REMOTE <branch-name>:$TARGET
    ```
    - This performs a fast-forward on the remote only
    - If fast-forward fails (branches have diverged), command fails safely
    - Local repo state is unchanged on failure
-   - User must rebase first: `git rebase $REMOTE/master && git push $REMOTE <branch-name> --force-with-lease`
-7. Update local master ref (optional, without checkout):
+   - User must rebase first: `git rebase $REMOTE/$TARGET && git push $REMOTE <branch-name> --force-with-lease`
+7. Update local target ref (optional, without checkout):
    ```bash
-   git fetch $REMOTE master:master
+   git fetch $REMOTE $TARGET:$TARGET
    ```
 8. **[Vault Only] Sync to Global Locations:**
    - Windows: `copy ".claude\skills\teslasoft.md" "C:\Users\Chris\.claude\skills\teslasoft\SKILL.md"`
@@ -198,13 +205,14 @@ Summary:
    - Run repomix to create fresh vault-bundle.xml
 10. Delete feature branch locally: `git branch -d <branch-name>`
 11. Delete feature branch remotely: `git push $REMOTE --delete <branch-name>`
-12. Switch back to master: `git checkout master`
-13. Report completion
+12. Switch to target branch: `git checkout $TARGET`
+13. Report completion (include which target was used)
 
 **IMPORTANT:**
 - Never use `--no-ff`. Always require fast-forward to maintain linear history.
-- Never checkout master before the push succeeds. This prevents leaving local repo in inconsistent state.
-- Use `git push origin <branch>:master` for safe remote-only merge.
+- Never checkout the target branch before the push succeeds. This prevents leaving local repo in inconsistent state.
+- Use `git push $REMOTE <branch>:$TARGET` for safe remote-only merge.
+- Default target is `development`. Use `--target master` for repos without a development branch.
 
 ### Vault-Specific: Agenda Auto-Update (Pre-Merge)
 
@@ -250,39 +258,162 @@ git commit --amend --no-edit
 User: /collab publish
 
 Claude:
-Publishing collaboration to master...
+Publishing collaboration to development...
 
 ERROR: Cannot fast-forward merge. Branches have diverged.
 
-Remote master has commits not in your branch. To fix:
+Remote development has commits not in your branch. To fix:
 
-  # Fetch and rebase onto remote master
-  git fetch origin master
-  git rebase origin/master
+  # Fetch and rebase onto remote target
+  git fetch $REMOTE development
+  git rebase $REMOTE/development
 
   # Force-push rebased branch (safe, uses lease)
-  git push origin project/P16/plan --force-with-lease
+  git push $REMOTE project/P16/plan --force-with-lease
 
 Then run `/collab publish` again.
 
 Note: Your local repo is unchanged - safe to retry after rebase.
 ```
 
-**Example (success - vault repo with agenda + repomix):**
+**Example (success - vault repo, default target=development):**
 ```
 User: /collab publish
 
 Claude:
-Publishing collaboration to master...
+Publishing collaboration to development...
 
 Updating agenda...
 ✓ Goals: 3 (1 active, 2 planning)
 ✓ Projects: 20 (9 active, 1 on-hold, 1 pending, 4 planning, 4 completed)
 ✓ Agenda v1.8.0 amended to branch
 
-Pushing to master (remote-only)...
-✓ git push origin project/P16/plan:master
+Pushing to development (remote-only)...
+✓ git push GitLab project/P16/plan:development
 ✓ Fast-forward: 15 commits merged
+
+Syncing...
+✓ Local development ref updated
+✓ Windows Global synced
+✓ WSL synced
+
+Refreshing bundles...
+✓ vault-bundle.xml (78 files, ~67K tokens)
+
+Cleanup...
+✓ Deleted project/P16/plan (local + remote)
+✓ Switched to development
+
+Collaboration published to development!
+Run E2E validation, then `/collab promote` to push to master.
+```
+
+**Example (success - direct to master with --target):**
+```
+User: /collab publish --target master
+
+Claude:
+Publishing collaboration to master...
+[same flow as above, targeting master]
+
+Collaboration published to master!
+```
+
+---
+
+## /collab promote
+
+**Merge development to master after E2E validation:**
+
+> **Purpose:** Second stage of the two-stage workflow. Use after `/collab publish` has merged feature branches into `development` and E2E validation passes.
+
+**Procedure:**
+
+1. Verify current branch is `development` (or `--force` to override)
+2. Ensure all changes are committed
+3. **Confirm with user:** "Promote development → master? This will fast-forward master to match development."
+4. **Detect remote name:**
+   ```bash
+   REMOTE=$(git remote | head -1)
+   ```
+5. Ensure development is pushed to remote: `git push $REMOTE development`
+6. **[Vault Only] Run Agenda Update (Pre-Merge):**
+   - Same workflow as publish Step 5 (read goals/projects, update teslasoft.md)
+   - Amend and push: `git add .claude/skills/teslasoft.md && git commit --amend --no-edit && git push $REMOTE development --force-with-lease`
+7. **Push development to master (remote-only):**
+   ```bash
+   git push $REMOTE development:master
+   ```
+   - Fast-forward only — fails safely if master has diverged
+   - Local repo state unchanged on failure
+8. Update local master ref (without checkout):
+   ```bash
+   git fetch $REMOTE master:master
+   ```
+9. **[Vault Only] Sync to Global Locations:**
+   - Windows: `copy ".claude\skills\teslasoft.md" "C:\Users\Chris\.claude\skills\teslasoft\SKILL.md"`
+   - WSL: `wsl -e bash -c "cp '/mnt/c/Users/Chris/.claude/skills/teslasoft/SKILL.md' ~/.claude/skills/teslasoft/SKILL.md"`
+10. **[Vault Only] Refresh Repomix Bundle:**
+    - Run repomix to create fresh vault-bundle.xml
+11. Report completion — do NOT delete the development branch (it is persistent)
+
+**IMPORTANT:**
+- The `development` branch is persistent and should never be deleted after promote.
+- Stay on `development` after promote completes (ready for next feature merges).
+- Same fast-forward and safety principles as publish apply.
+
+### Error Handling
+
+**If fast-forward fails:**
+```
+User: /collab promote
+
+Claude:
+Promoting development → master...
+
+ERROR: Cannot fast-forward merge. Master has diverged from development.
+
+Remote master has commits not in development. To fix:
+
+  # Fetch and rebase development onto master
+  git fetch $REMOTE master
+  git rebase $REMOTE/master
+
+  # Push rebased development
+  git push $REMOTE development --force-with-lease
+
+Then run `/collab promote` again.
+```
+
+**If not on development branch:**
+```
+User: /collab promote
+
+Claude:
+ERROR: Not on development branch (current: project/P16/plan).
+
+Switch to development first:
+  git checkout development
+
+Or use --force to promote from current branch:
+  /collab promote --force
+```
+
+**If agenda/sync/repomix fails:** Same non-blocking pattern as publish — log warning, continue, report at end.
+
+**Example (success - vault repo):**
+```
+User: /collab promote
+
+Claude:
+Promoting development → master...
+
+Updating agenda...
+✓ Agenda v1.9.0 amended to development
+
+Pushing to master (remote-only)...
+✓ git push GitLab development:master
+✓ Fast-forward: 8 commits merged
 
 Syncing...
 ✓ Local master ref updated
@@ -292,11 +423,8 @@ Syncing...
 Refreshing bundles...
 ✓ vault-bundle.xml (78 files, ~67K tokens)
 
-Cleanup...
-✓ Deleted project/P16/plan (local + remote)
-✓ Switched to master
-
-Collaboration published successfully!
+Development promoted to master successfully!
+Staying on development branch.
 ```
 
 ---

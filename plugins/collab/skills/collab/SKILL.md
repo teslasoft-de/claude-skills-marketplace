@@ -11,6 +11,7 @@ triggers:
   - /collab save
   - /collab checkpoint
   - /collab publish
+  - /collab promote
   - /collab resume
   - /collab list
   - /collab status
@@ -21,9 +22,9 @@ negative_triggers:
   - simple one-off tasks without tracking
   - work already on master
   - non-git repositories
-version: 2.1.0
+version: 2.2.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-02-05
+last_updated: 2026-02-08
 ---
 
 # Collaboration State Management
@@ -36,7 +37,8 @@ Track collaboration state between Claude sessions using git branches. Enables se
 - Saving progress during long coding sessions
 - Handing off work to another conversation
 - Resuming previous collaboration branches
-- Publishing completed work to master
+- Publishing completed work to development (or master)
+- Promoting validated development branch to master
 
 ## When NOT to Use
 
@@ -52,7 +54,24 @@ Track collaboration state between Claude sessions using git branches. Enables se
 2. **Work:** Make changes, use `/collab save "message"` periodically
 3. **Handoff:** `/collab checkpoint "message"` - Commit + push for later
 4. **Resume:** `/collab resume project/P16/plan` - Continue in new session
-5. **Publish:** `/collab publish` - Merge to master when complete
+5. **Publish:** `/collab publish` - Merge to development (default) or master
+6. **Promote:** `/collab promote` - Merge development to master (after E2E validation)
+
+---
+
+## Two-Stage Workflow
+
+Feature branches merge into `development` first, then promote to `master` after E2E validation:
+
+```
+feature/P3/parser ──► development ──► master
+                   publish          promote
+                 (default)       (after E2E)
+```
+
+- **`/collab publish`** merges feature → `development` (default target)
+- **`/collab promote`** merges `development` → `master` (after validation)
+- Use `--target master` with publish to skip the development stage (for repos without a development branch)
 
 ---
 
@@ -64,7 +83,9 @@ Track collaboration state between Claude sessions using git branches. Enables se
 | `/collab start <branch>` | Create new collaboration branch |
 | `/collab save "message"` | Commit progress locally |
 | `/collab checkpoint "message"` | Commit + push for handoff |
-| `/collab publish` | Fast-forward merge to master, cleanup |
+| `/collab publish` | Push to target branch (default: `development`), cleanup |
+| `/collab publish --target master` | Push directly to master (skip development) |
+| `/collab promote` | Merge `development` → `master` (after E2E validation) |
 | `/collab resume <branch>` | Resume existing branch |
 | `/collab list` | List all collaboration branches |
 | `/collab abandon` | Delete current feature branch (with confirmation) |
@@ -95,12 +116,15 @@ See [Commit Formats Reference](references/commit-formats.md) for examples.
 ### /teslasoft
 - After `/collab resume` in vault, suggest running `/teslasoft`
 - During `/collab publish` in vault, automatically updates agenda
+- During `/collab promote` in vault, automatically updates agenda
 
 ### /repomix
 - During `/collab publish` in vault, refreshes `vault-bundle.xml`
+- During `/collab promote` in vault, refreshes `vault-bundle.xml`
 
 ### /e2e
 - On `/story` or `/usecase` segments, suggest `/e2e` workflow
+- Run E2E validation on `development` before `/collab promote`
 
 See [Integrations Reference](references/integrations.md) for details.
 
@@ -110,10 +134,12 @@ See [Integrations Reference](references/integrations.md) for details.
 
 | Issue | Recovery |
 |-------|----------|
-| Fast-forward fails | Rebase: `git fetch origin master && git rebase origin/master`, then retry |
+| Fast-forward fails | Rebase: `git fetch $REMOTE <target> && git rebase $REMOTE/<target>`, then retry |
 | Working directory dirty | Run `/collab save` first or stash changes |
 | Branch not found | Check spelling, use `/collab list` to see available branches |
 | Agenda update fails | Non-blocking; run `/teslasoft update-agenda` manually |
+| Promote from wrong branch | Switch to `development` first, or use `--force` to override |
+| Development not pushed | `promote` auto-pushes development before merging to master |
 
 ---
 
@@ -123,7 +149,8 @@ See [Integrations Reference](references/integrations.md) for details.
 - **Confirmations:** Required for `/collab abandon` (destructive)
 - **Safe defaults:**
   - Uses `--force-with-lease` (not `--force`)
-  - Publish uses remote-only push (`git push origin branch:master`) - never checks out master locally
+  - Publish uses remote-only push (`git push $REMOTE branch:<target>`) - never checks out target locally
+  - Default publish target is `development` (not `master`)
   - Fast-forward only - no merge commits
 
 ---
@@ -153,14 +180,19 @@ See [Integrations Reference](references/integrations.md) for details.
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 2.1.0
-last_updated: 2026-02-05
+version: 2.2.0
+last_updated: 2026-02-08
 change_surface: references/ (command details, examples)
 extension_points: references/command-handlers.md (new commands)
 ```
 
 ### Changelog
 
+- **v2.2.0** (2026-02-08): Two-stage merge workflow
+  - Added `/collab promote` command (development → master after E2E validation)
+  - `/collab publish` now targets `development` by default (was: `master`)
+  - Added `--target` flag to publish for explicit target selection
+  - Use `--target master` to preserve v2.1.0 direct-to-master behavior
 - **v2.1.0** (2026-02-05): Safe publish procedure
   - Publish now uses remote-only push (`git push origin branch:master`)
   - Never checks out master locally - prevents inconsistent state on failure
