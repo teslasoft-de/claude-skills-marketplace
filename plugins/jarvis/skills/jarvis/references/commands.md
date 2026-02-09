@@ -28,7 +28,7 @@ Quick system status brief.
 List all unresolved alerts sorted by priority.
 
 **Source:** `GET http://localhost:3737/jarvis/alerts`
-**Fallback:** Parse `coordination/jarvis/alerts.jsonl`, filter `resolved: false`
+**Fallback:** Query SQLite `alerts` table (`getUnresolvedAlerts()`), or use cached state.json `alerts` field
 
 **Output format:**
 ```markdown

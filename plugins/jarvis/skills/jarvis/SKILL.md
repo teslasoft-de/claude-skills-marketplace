@@ -86,7 +86,7 @@ surfaces alerts, answers ad-hoc queries, and provides instant dashboard data.
 ### For `/jarvis alerts`
 
 1. Fetch: `GET http://localhost:3737/jarvis/alerts`
-2. If drone down: read `coordination/jarvis/alerts.jsonl`, filter `resolved: false`
+2. If drone down: query SQLite `alerts` table via `getUnresolvedAlerts()`, or use cached state.json `alerts` field
 3. Render table sorted by priority (P0 first):
 
    ```markdown
@@ -276,7 +276,7 @@ Escalation: P3 -> P2 (30 min) -> P1 (1 hour). P1 never auto-promotes to P0.
 | state.json malformed | Direct tools fallback |
 | SQLite unavailable | Ollama extraction (legacy), or nulls for telemetry/threads/agents |
 | Ollama unavailable | No impact on collection (SQLite handles all extraction); only `/jarvis query` degraded |
-| Alert endpoint fails | Read alerts.jsonl directly |
+| Alert endpoint fails | Query SQLite `alerts` table directly, or use cached state.json `alerts` field |
 | Query endpoint fails | Answer from state.json best-effort |
 
 ## Architecture
@@ -300,7 +300,7 @@ Escalation: P3 -> P2 (30 min) -> P1 (1 hour). P1 never auto-promotes to P0.
                               │             │ exports directly
                               └──────┬──────┘
                                      ▼
-                              state.json ─→ AlertEngine ─→ alerts.jsonl
+                              state.json ─→ AlertEngine ─→ SQLite (telemetry.db)
                                      │
                                      ▼
                               Dashboard / HTTP API

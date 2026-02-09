@@ -13,15 +13,15 @@ Jarvis reads pre-collected state from the Drone sidecar, surfaces alerts, answer
 │   status, alerts, query,        │
 │   collect, health, dashboard,   │
 │   monitor, policies             │
-│ Reads: state.json, alerts.jsonl │
+│ Reads: state.json, SQLite DB    │
 └──────────────┬──────────────────┘
                │ HTTP + File I/O
 ┌──────────────┴──────────────────┐
 │ Jarvis Sidecar (Drone Module)   │
 │ 60s collection loop             │
-│ Ollama qwen3:8b extraction      │
-│ 9 alert rules (P0-P3)           │
-│ Writes: state.json, alerts.jsonl│
+│ SQLite extraction (<10ms)       │
+│ 16 alert rules (P0-P3)         │
+│ Writes: state.json, SQLite DB  │
 └─────────────────────────────────┘
 ```
 
@@ -130,7 +130,7 @@ Run: `pnpm test:pipeline` (requires Drone + Ollama running)
 - `coordination/drone/lib/jarvis/` — Drone sidecar module (collector, alert engine, Ollama tasks)
 - `coordination/drone/lib/pipeline.e2e.test.js` — Full pipeline E2E test
 - `coordination/jarvis/state.json` — Pre-collected state (written by sidecar)
-- `coordination/jarvis/alerts.jsonl` — Alert history
+- `coordination/telemetry.db` — SQLite database (events, agents, threads, alerts)
 - `.claude/skills/dashboard/` — Dashboard V2 skill (primary consumer)
 - `docs/plans/2026-02-07-jarvis-agent-design.md` — Design document
 

@@ -140,7 +140,7 @@ Extracted by Ollama from `coordination/agent-state/agent-*.md` files.
 ```
 
 Summary of unresolved alerts. Full alert data available via `/jarvis/alerts` endpoint
-or `coordination/jarvis/alerts.jsonl`.
+or SQLite `alerts` table in `coordination/telemetry.db`.
 
 ## Dashboard Schema Mapping
 
