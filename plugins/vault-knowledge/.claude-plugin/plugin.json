@@ -1,0 +1,27 @@
+{
+  "name": "vault-knowledge",
+  "version": "1.0.0",
+  "description": "Obsidian vault domain knowledge for the Teslasoft PARA-based knowledge management system. Provides note type patterns, 12 template specifications, frontmatter schemas, Dataview queries, and common vault operations. Use when creating, modifying, or querying vault notes.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "vault",
+    "obsidian",
+    "PARA",
+    "note types",
+    "templates",
+    "frontmatter",
+    "metadata",
+    "dataview",
+    "create note",
+    "add project",
+    "create goal",
+    "archive note",
+    "link area",
+    "add resource"
+  ]
+}
