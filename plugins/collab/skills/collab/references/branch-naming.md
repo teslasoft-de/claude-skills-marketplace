@@ -75,6 +75,59 @@ project/P16/plan  ──┘   (stage)     (release)
 
 ---
 
+## Merge Strategy: Fast-Forward Only
+
+All branch integration uses **fast-forward merges exclusively**. No merge commits are ever created.
+
+### Why Fast-Forward Only
+
+- Linear history enables clean `git bisect`, blame, and log
+- No merge commits cluttering the graph
+- Consistent with GIT-001 (linear history policy) and MRG-001 (merge gates)
+- Simpler CI/CD — every commit on master was tested on its source branch
+
+### How to Fast-Forward
+
+**Method 1: Remote-only push (preferred — no local checkout needed)**
+```bash
+REMOTE=$(git remote | head -1)
+git push $REMOTE <source-branch>:<target-branch>
+# Then update local ref:
+git fetch $REMOTE <target-branch>:<target-branch>
+```
+
+**Method 2: Local branch ref update (when source is current branch)**
+```bash
+git branch -f <target-branch> <source-branch>
+git push $REMOTE <target-branch>
+```
+
+**Never use:**
+- `git merge` — creates merge commits with `--no-ff`, and even without it the hook fires unnecessarily
+- `git checkout <target>` then merge — risks dirty working tree conflicts and interrupts live services (Drone, Jarvis)
+
+### When Fast-Forward Fails
+
+If the target branch has diverged (has commits not in the source), the push will reject:
+
+```
+! [rejected] source -> target (non-fast-forward)
+```
+
+**Resolution:** Rebase the source branch onto the target, then retry:
+```bash
+git fetch $REMOTE <target-branch>
+git rebase $REMOTE/<target-branch>
+git push $REMOTE <source-branch> --force-with-lease
+# Then retry the fast-forward push
+```
+
+### Integration with MRG-001 Merge Gates
+
+The `pre-merge-commit` hook (MRG-001) only fires on actual merge commits (`git merge`). Since fast-forward merges don't create merge commits, the hook acts as a **safety net** — it only triggers if someone accidentally uses `git merge --no-ff` or a non-fast-forward merge is forced. Normal workflow bypasses the hook entirely because tests are validated on the source branch before publishing.
+
+---
+
 ## Source Code Repositories
 
 ```
