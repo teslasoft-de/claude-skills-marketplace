@@ -121,13 +121,37 @@
     {
       "name": "idea-automation",
       "source": "./plugins/idea-automation",
-      "description": "High-level IDEA automation workflows: maintenance cycles, project onboarding, and vault structure synchronization. Orchestrates idea-tools for complex multi-step operations.",
+      "description": "DEPRECATED: Merged into idea v3.0.0. High-level IDEA automation workflows.",
       "version": "1.0.0",
       "author": {
         "name": "Teslasoft"
       },
       "category": "developer-tools",
       "keywords": ["idea", "automation", "orchestration", "workflow", "maintenance", "onboarding", "PARA", "vault"],
+      "license": "MIT"
+    },
+    {
+      "name": "jarvis",
+      "source": "./plugins/jarvis",
+      "description": "AI assistant layer for the Teslasoft harness. Reads pre-collected state from the Drone sidecar, surfaces alerts, answers ad-hoc queries, and provides instant dashboard data.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "productivity",
+      "keywords": ["jarvis", "monitoring", "alerts", "dashboard", "telemetry", "drone", "harness", "orchestration"],
+      "license": "MIT"
+    },
+    {
+      "name": "vault-knowledge",
+      "source": "./plugins/vault-knowledge",
+      "description": "Vault domain knowledge: note types, PARA structure, templates, frontmatter schemas, metadata values, and Dataview queries for Obsidian vault management.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft"
+      },
+      "category": "productivity",
+      "keywords": ["vault", "obsidian", "notes", "templates", "frontmatter", "dataview", "PARA", "metadata"],
       "license": "MIT"
     }
   ]
