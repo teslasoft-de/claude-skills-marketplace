@@ -4,12 +4,18 @@ Complete IntelliJ IDEA integration for Claude agents through MCP server.
 
 ## Overview
 
-The IDEA plugin provides comprehensive IDE control and automation:
+The IDEA plugin provides comprehensive IDE control and automation (v3.0.0 — merged from idea, idea-tools, idea-automation):
 
 | Skill | Description |
 |-------|-------------|
 | **mcp-tools** | Base MCP server integration: file ops, editor, VCS, debugging, scopes |
-| **idea-tools** | Advanced automation: changelist management, module sync, config backup |
+| **idea-tools** | Advanced automation overview: changelist, module sync, config backup |
+| **changelist-mgmt** | Changelist organization by project/PARA structure |
+| **module-sync** | Module synchronization with Git submodules |
+| **config-backup** | Rolling configuration backups with restore |
+| **maintenance-cycle** | Automated maintenance workflow (backup, sync, verify, report) |
+| **project-onboarding** | New project setup workflow |
+| **vault-structure-sync** | PARA-specific IDEA sync for Obsidian vault projects |
 
 ## Skills
 
@@ -29,16 +35,7 @@ Control IntelliJ IDEA through the Model Context Protocol server.
 /idea search <query>     # Search in files
 ```
 
-**Capabilities:**
-- File operations (create, read, replace, search)
-- Editor control (open, select, replace text)
-- Run configurations & debugging
-- VCS integration (status, commit search)
-- Scopes & file colors configuration
-
-### idea-tools (Advanced Automation)
-
-Extended automation capabilities for project organization.
+### Worker Skills (from idea-tools)
 
 **Commands:**
 ```
@@ -51,11 +48,14 @@ Extended automation capabilities for project organization.
 /idea restore                 # List/restore backups
 ```
 
-**Capabilities:**
-- Changelist organization by project ID (P1-P24) and PARA folders
-- Module synchronization with Git submodules
-- Rolling configuration backups
-- Collab skill integration for context export
+### Orchestration Skills (from idea-automation)
+
+**Commands:**
+```
+/idea maintenance             # Full maintenance cycle
+/idea onboard                 # New project setup
+/idea vault-sync              # PARA-specific sync
+```
 
 ## Installation
 
@@ -125,21 +125,13 @@ The JetBrains MCP server must be configured and running:
 | `get_debugger_breakpoints` | List all breakpoints |
 | `toggle_debugger_breakpoint` | Add/remove breakpoint at line |
 
-## Error Handling
+## Version History
 
-If the MCP server is not connected:
-1. Use `mcp-find` with query "jetbrains" to verify availability
-2. Use `mcp-config-set` to set the port configuration
-3. Use `mcp-add` to activate the server
-
-Common issues:
-- **Port mismatch**: Check `IJ_MCP_SERVER_PORT` in claude_desktop_config.json
-- **IDE not running**: Start IntelliJ IDEA and ensure MCP Server plugin is enabled
-- **Plugin disabled**: Go to Settings > Plugins > MCP Server and enable it
-
-## Related Plugins
-
-- **idea-tools**: Extended IDEA automation (changelist-mgmt, module-sync, config-backup)
+| Version | Changes |
+|---------|---------|
+| 3.0.0 | Merged idea-tools + idea-automation into unified plugin |
+| 2.0.0 | Added idea-tools skill (advanced automation overview) |
+| 1.0.0 | Initial release (mcp-tools only) |
 
 ## License
 

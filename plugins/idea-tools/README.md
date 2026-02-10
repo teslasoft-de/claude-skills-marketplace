@@ -1,58 +1,14 @@
-# IDEA Tools Plugin
+# IDEA Tools Plugin (DEPRECATED)
 
-Advanced IntelliJ IDEA automation tools for Claude Code.
+> **Merged into `idea` plugin v3.0.0.** All skills (changelist-mgmt, module-sync, config-backup) and assets have been moved to the unified `idea` plugin.
+>
+> Use `idea` instead. This plugin directory is kept for git history.
 
-## Skills
+## Migration
 
-### 1. Changelist Management (`/idea changelist`)
-
-Organize VCS changelists by project/task ID (P1-P24) and PARA structure (10_Goals, 20_Projects, etc.).
-
-**Features:**
-- Scan untracked/modified files and group by project
-- Create named changelists with pre-filled commit messages
-- Generate structured conventional commit messages
-- Integrate with `/collab` for IDE context awareness
-- Support both project-based and PARA-based organization
-
-### 2. Module Sync (`/idea sync-modules`)
-
-Synchronize IDEA modules with Git submodules and PARA folders.
-
-**Features:**
-- Recursive submodule discovery
-- Auto-grouping by category
-- Java-free view configuration
-- Blacklist irrelevant directories
-
-### 3. Config Backup (`/idea backup`)
-
-Create and restore rolling backups of `.idea` configuration.
-
-**Features:**
-- Timestamped ZIP backups
-- XML-tracked backup log
-- ID-based restoration
-- Rolling backup management
-
-## Installation
-
-This plugin is part of the Teslasoft Skills Marketplace.
-
-```bash
-claude plugin add teslasoft-skills/idea-tools
 ```
-
-## Integration
-
-The changelist skill integrates with:
-- **collab skill**: Provides IDE context for collaboration branches
-- **workspace.xml**: Directly manipulates ChangeListManager component
-
-## Author
-
-Teslasoft - contact@teslasoft.de
-
-## License
-
-MIT
+idea-tools/skills/changelist-mgmt  →  idea/skills/changelist-mgmt
+idea-tools/skills/config-backup    →  idea/skills/config-backup
+idea-tools/skills/module-sync      →  idea/skills/module-sync
+idea-tools/assets/                 →  idea/assets/
+```

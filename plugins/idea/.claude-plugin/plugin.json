@@ -1,7 +1,7 @@
 {
   "name": "idea",
-  "version": "2.0.0",
-  "description": "Complete IntelliJ IDEA integration for Claude agents. Base MCP server integration (mcp-tools) plus advanced automation (idea-tools) for changelist management, module synchronization, and configuration backups.",
+  "version": "3.0.0",
+  "description": "Complete IntelliJ IDEA integration for Claude agents. MCP server integration (mcp-tools), worker operations (changelist management, module sync, config backups), and orchestration workflows (maintenance cycles, project onboarding, vault structure sync).",
   "author": {
     "name": "Teslasoft",
     "email": "contact@teslasoft.de"
@@ -9,6 +9,13 @@
   "repository": "https://gitlab.com/teslasoft-de/ai/claude-skills-marketplace",
   "license": "MIT",
   "keywords": [
+    "/idea",
+    "/idea sync-modules",
+    "/idea backup",
+    "/idea changelist",
+    "/idea maintenance",
+    "/idea onboard",
+    "/idea vault-sync",
     "idea",
     "intellij",
     "jetbrains",
@@ -22,6 +29,12 @@
     "backup",
     "automation",
     "scopes",
-    "file-colors"
+    "file-colors",
+    "maintenance",
+    "onboarding",
+    "PARA",
+    "vault",
+    "orchestration",
+    "workflow"
   ]
 }
