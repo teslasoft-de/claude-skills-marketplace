@@ -267,6 +267,25 @@ When the drone sidecar is unreachable:
 
 Escalation: P3 -> P2 (30 min) -> P1 (1 hour). P1 never auto-promotes to P0.
 
+### Merge Gate Events
+
+Git hooks (`coordination/git-hooks/`) emit events to Jarvis during merge workflows:
+
+| Event | Source | Trigger | Priority |
+|-------|--------|---------|----------|
+| `MERGE_GATE_PASS` | pre-merge-commit | Tests pass at target tier | P3 (log) |
+| `MERGE_GATE_FAIL` | pre-merge-commit | Tests fail (merge blocked) | P1 (act) |
+| `POST_MERGE_REDEPLOY` | post-merge | Build + restart completed on protected branch | P3 (log), P2 if status=WARN |
+| `POST_MERGE_BUILD_FAIL` | post-merge | `pnpm build` failed after merge | P2 (notify) |
+
+**3-Tier Merge Gate (MRG-001):**
+- **Tier 3** (master/main): Runs `pnpm test:all`
+- **Tier 2** (project/*): Runs project-specific tests from P*.md frontmatter
+- **Tier 1** (other): Runs branch-level tests from P*.md frontmatter
+
+**Protected branches** (post-merge auto-rebuild): master, main, development.
+Fast-forward merges skip hooks entirely — use `pnpm redeploy` manually.
+
 ## Error Handling
 
 | Failure | Fallback |

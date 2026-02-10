@@ -73,6 +73,25 @@ feature/P3/parser ──► development ──► master
 - **`/collab promote`** merges `development` → `master` (after validation)
 - Use `--target master` with publish to skip the development stage (for repos without a development branch)
 
+### Merge Gate Validation (MRG-001)
+
+When merging to protected branches (master, main, development), tracked git hooks enforce validation:
+
+1. **pre-merge-commit** — Runs tests at the target branch's tier before the merge commit is created
+   - Tier 3 (master): `pnpm test:all`
+   - Tier 2 (project/*): project-specific tests
+   - Blocks merge on failure (bypass: `--no-verify`)
+2. **post-merge** — Auto-rebuilds after merge on protected branches
+   - Runs: `pnpm build` → `pnpm drone:restart` → `pnpm verify`
+   - Never blocks (merge already completed)
+   - Reports `POST_MERGE_REDEPLOY` or `POST_MERGE_BUILD_FAIL` to Jarvis
+
+**Two merge paths:**
+- **Proper merge** (recommended): Creates merge commit, triggers both hooks, full validation
+- **Fast-forward**: No merge commit, hooks never fire, manual `pnpm redeploy` required
+
+Install hooks: `pnpm hooks:install` (symlinks `coordination/git-hooks/` into `.git/hooks/`)
+
 ---
 
 ## Commands
