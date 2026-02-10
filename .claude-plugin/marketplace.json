@@ -97,37 +97,14 @@
     {
       "name": "idea",
       "source": "./plugins/idea",
-      "description": "Control IntelliJ IDEA through MCP server. File operations, editor control, run configs, VCS status, and debugging for JetBrains IDE integration",
-      "version": "1.0.0",
+      "description": "Complete IntelliJ IDEA integration: MCP server, changelist management, module sync, config backups, maintenance cycles, project onboarding, vault structure sync",
+      "version": "3.0.0",
       "author": {
-        "name": "Teslasoft"
+        "name": "Teslasoft",
+        "email": "contact@teslasoft.de"
       },
       "category": "developer-tools",
-      "keywords": ["idea", "intellij", "jetbrains", "ide", "mcp"],
-      "license": "MIT"
-    },
-    {
-      "name": "idea-tools",
-      "source": "./plugins/idea-tools",
-      "description": "Advanced IntelliJ IDEA automation: changelist management with project/PARA organization, module synchronization, and configuration backups. Integrates with collab skill for IDE context awareness.",
-      "version": "1.0.0",
-      "author": {
-        "name": "Teslasoft"
-      },
-      "category": "developer-tools",
-      "keywords": ["idea", "intellij", "changelist", "commit", "module-sync", "backup", "automation", "PARA", "project-organization"],
-      "license": "MIT"
-    },
-    {
-      "name": "idea-automation",
-      "source": "./plugins/idea-automation",
-      "description": "DEPRECATED: Merged into idea v3.0.0. High-level IDEA automation workflows.",
-      "version": "1.0.0",
-      "author": {
-        "name": "Teslasoft"
-      },
-      "category": "developer-tools",
-      "keywords": ["idea", "automation", "orchestration", "workflow", "maintenance", "onboarding", "PARA", "vault"],
+      "keywords": ["idea", "intellij", "jetbrains", "ide", "mcp", "changelist", "module-sync", "backup", "automation", "orchestration"],
       "license": "MIT"
     },
     {
