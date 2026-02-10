@@ -348,10 +348,13 @@ The collector runs **in-process** inside the drone (as a sidecar). It uses direc
 
 | Source | Method | Latency |
 |--------|--------|---------|
-| Telemetry | `getRecentEvents(200)` + `getEventsByType()` | ~5ms |
+| Telemetry | `getRecentEvents(200)` + `getEventsByType()` + `getTotalEventCount()` | ~5ms |
 | Threads | `getQueueState()` + `getCompletedToday()` | ~2ms |
 | Agents | `getAllAgents()` | ~1ms |
 | **Total extraction** | **3 synchronous SQLite calls** | **<10ms** |
+
+> **Note:** `getTotalEventCount()` (added Session 30) returns the true total via
+> `SELECT COUNT(*) FROM events`, replacing the previous window-capped count.
 
 Compare: previous Ollama extraction was ~26s (3 sequential LLM calls at ~8s each).
 
