@@ -38,7 +38,7 @@
       "name": "collab",
       "source": "./plugins/collab",
       "description": "Track collaboration state between Claude sessions using git branches. Enables seamless context switching for multi-session work, handoffs, and publishing",
-      "version": "2.0.0",
+      "version": "1.0.0",
       "author": {
         "name": "Teslasoft"
       },
@@ -62,7 +62,7 @@
       "name": "skill-design",
       "source": "./plugins/skill-design",
       "description": "Design agent skills using the 10-step Skill Design Loop (SDL). Create reusable, portable agent capabilities with progressive disclosure and security hardening",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": {
         "name": "Teslasoft"
       },
@@ -74,7 +74,7 @@
       "name": "repomix",
       "source": "./plugins/repomix",
       "description": "Pack codebases into AI-friendly XML/Markdown bundles for context loading. Supports auto-discovery, segmented bundles, and compression for code review and debugging",
-      "version": "2.0.0",
+      "version": "1.0.0",
       "author": {
         "name": "Teslasoft"
       },
