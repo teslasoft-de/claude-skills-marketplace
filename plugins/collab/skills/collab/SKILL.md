@@ -185,6 +185,46 @@ See [Integrations Reference](references/integrations.md) for details.
 
 ---
 
+## Feature Thread Branches
+
+When a project phase requires multiple parallel implementation threads, use a **shared feature branch** where all sub-agents commit collaboratively.
+
+### Branch Convention
+
+- **Feature branch:** `project/P{N}/{phase-slug}` (e.g., `project/P24/phase2-service-manager`)
+- **Created from:** `development` (or current integration branch)
+- **Merged back to:** `development` when phase is complete
+
+### Commit Attribution
+
+Sub-agents use `[ai:role@branch]` tags to attribute their work:
+
+```
+[ai:developer@project/P24/phase2-service-manager] feat(p24): T1 — ServiceManager core
+[ai:doc-specialist@project/P24/phase2-service-manager] docs(p24): D1 — skill doc updates
+```
+
+The orchestrator uses `[collab:branch]` tags:
+
+```
+[collab:project/P24/phase2-service-manager] chore(p24): Wave 0 — branch setup
+```
+
+### Wave/Thread Pattern
+
+Threads are organized into sequential **waves** of parallel work:
+
+| Wave | Threads | Gate |
+|------|---------|------|
+| Wave 0 | Setup (orchestrator) | Branch + tracking files created |
+| Wave 1 | T1, T2 (parallel) | Core implementation verified |
+| Wave 2 | T3, T4 (parallel) | Integration verified |
+| Wave N | Close (orchestrator) | Full regression green |
+
+Each thread has a verification command that must pass before committing.
+
+---
+
 ## References
 
 - [Branch Naming](references/branch-naming.md) - Full naming conventions
