@@ -228,6 +228,32 @@ The collector scans frontmatter across watched paths and aggregates into `review
 }
 ```
 
+### Extended State (P37)
+
+The collector now includes extended git state and PARA frontmatter index:
+
+**New state.json fields:**
+- `git_extended` — Complete git status: branch, tracking, ahead/behind, staged/unstaged/untracked files, recent commits, submodules, stash
+- `para_index` — PARA note index summary: total notes, frontmatter coverage, last indexed timestamp
+
+**New HTTP endpoints:**
+- `GET /jarvis/para-index` — Full PARA index JSON
+- `POST /jarvis/index-para` — Trigger immediate PARA re-index
+- `POST /jarvis/enrich-para` — Trigger Ollama-powered enrichment cycle
+
+**New pnpm scripts:**
+- `pnpm jarvis:collect-git` — Run git-collector standalone
+- `pnpm jarvis:index-para` — Run PARA indexer standalone
+
+**New alert rules:**
+- `git_extended_errors` (P2) — Git collection errors detected
+- `para_index_stale` (P2) — PARA index older than 15 minutes
+- `para_coverage_low` (P2) — Frontmatter coverage below 30%
+
+**PARA Indexer** runs on a separate 5-minute timer (`PARA_INDEX_INTERVAL_MS`), independent of the 60s collection cycle. Scans all 7 PARA folders (10_Goals through 70_Skills), extracts YAML frontmatter, normalizes fields, and writes `coordination/jarvis/para-index.json`.
+
+**PARA Enricher** runs after indexing, using Ollama to generate note summaries, suggest missing frontmatter fields, and detect broken wikilinks.
+
 ### Deprecation Note
 
 The original `/release-cycle` inbox-based review workflow (P19/P28) is **deprecated** as of P32 Phase 5. Use `/jarvis reviews` and `/jarvis process` instead. The RC Watcher file-watcher.ts now only posts events to Jarvis and updates frontmatter — inbox generation has been removed. Discord webhook notifications were decoupled from RC; future integration planned as a Jarvis webhook notifier for P1+ alerts (`DISCORD_WEBHOOK_URL` env var).
@@ -390,8 +416,8 @@ operation, the database is always initialized before the collector starts.
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.3.0
-last_updated: 2026-02-08
+version: 1.4.0
+last_updated: 2026-02-11
 source: docs/plans/2026-02-07-jarvis-agent-design.md
 migration: docs/plans/2026-02-07-jarvis-sqlite-migration.md
 change_surface: references/ (command updates, schema changes)
