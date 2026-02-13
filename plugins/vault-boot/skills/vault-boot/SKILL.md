@@ -1,25 +1,11 @@
 ﻿---
 name: vault-boot
+version: 1.0.0
 description: |
-  Teslasoft Vault cold-start loader for Cowork sessions. Loads all critical
-  context files in parallel via Obsidian MCP, opens the dashboard, and presents
-  a structured status briefing. Use this skill at the START of every Cowork
-  session that involves the Teslasoft vault. Also trigger when the user says
-  "lade den vault", "boot", "status", "was steht an", or asks about current
-  tasks, projects, or vault state. Even if the user just says "hi" and you
-  know the Teslasoft vault is connected via Obsidian MCP, consider triggering
-  this skill to give them a warm, context-rich start.
-triggers:
-  - /vault-boot
-  - /boot
-  - vault laden
-  - lade den vault
-  - was steht an
-  - session start
-negative_triggers:
-  - creating new projects
-  - git operations
-  - file editing
+  This skill should be used at the start of a new Cowork session involving the
+  Teslasoft vault to parallel-load all critical context via Obsidian MCP, open
+  the dashboard, and render a structured status briefing. Not for mid-session
+  status checks (use /jarvis status instead) or file editing operations.
 ---
 
 # Vault Boot — Teslasoft Cowork Session Loader
@@ -45,8 +31,8 @@ single status briefing.
 ## Prerequisites
 
 The Obsidian MCP server must be connected and serving the Teslasoft vault.
-If `obsidian_get_file_contents` calls fail, fall back to Windows Shell reads
-from `D:\TeamProjects\Teslasoft\Vault\Teslasoft\`.
+If `obsidian_get_file_contents` calls fail, fall back to direct file reads
+from the vault root directory.
 
 ## Procedure
 
@@ -79,15 +65,22 @@ After Step 1 completes, fire these calls in parallel:
 
 ### Step 3 — Open Dashboard
 
-Use Windows Shell to open the dashboard in the default browser:
+Open the dashboard in the default browser using a platform-appropriate command:
 
+In Claude Code sessions (WSL), use:
+```bash
+cmd.exe /c start "" "$(wslpath -w '00_Dashboard/dashboard.html')"
 ```
-Shell: Start-Process "D:\TeamProjects\Teslasoft\Vault\Teslasoft\00_Dashboard\dashboard.html"
+
+In Windows Shell, use:
+```powershell
+Start-Process "00_Dashboard\dashboard.html"
 ```
+
+If neither is available, note the path `00_Dashboard/dashboard.html` for manual opening.
 
 This is non-blocking and takes <1 second. Do NOT wait for Chrome tab context
-or navigate via Chrome MCP — the Windows Shell approach is faster and more
-reliable.
+or navigate via Chrome MCP — the shell approach is faster and more reliable.
 
 ### Step 4 — Render Status Briefing
 
@@ -130,8 +123,7 @@ ready prompt.
 
 If Obsidian MCP is unreachable or timing out:
 
-1. **Try Windows Shell**: Read files via `Get-Content` from
-   `D:\TeamProjects\Teslasoft\Vault\Teslasoft\{path}` with timeout 10s
+1. **Try direct reads**: Read files from the vault root directory with timeout 10s
 2. **Partial boot**: If some files fail, render what you have and note
    which sections are missing
 3. **Never block**: A partial briefing is better than no briefing. Present
@@ -153,20 +145,5 @@ understanding.
   50_Collab, 60_Science, 70_Skills, 90_Archive
 - **Language convention**: Goal/project names are German, technical content English
 - **Thread IDs**: Format `T-P{project}-{role_initial}{N}` (e.g., T-P38-T9)
-- **Policy IDs**: Format `{ABBREV}-{NNN}` (e.g., VOP-001, PKG-001)
-- **Session numbering**: S1-S59+ (monotonically increasing across all projects)
+- **Session numbering**: monotonically increasing across all projects
 - **Drone service**: localhost:3737 (may not be running in Cowork context)
-- **CI-001**: Continuous Improvement loop, runs in background
-- **pnpm only**: PKG-001 blocks npm/yarn usage
-- **Archive over delete**: NDP-001 requires archival, no hard deletes
-
-## Metadata
-
-```yaml
-author: Christian Kusmanow / Claude
-version: 1.0.0
-created: 2026-02-13
-context: Cowork mode, Obsidian MCP, Windows desktop
-vault_path: D:\TeamProjects\Teslasoft\Vault\Teslasoft
-dashboard_path: D:\TeamProjects\Teslasoft\Vault\Teslasoft\00_Dashboard\dashboard.html
-```
