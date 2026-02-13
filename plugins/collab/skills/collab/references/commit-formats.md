@@ -99,11 +99,36 @@ Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>
 
 ---
 
+## Collaboration Tags
+
+All collaboration commits use a **tag prefix** to identify the session context:
+
+| Tag | Source | Usage |
+|-----|--------|-------|
+| `[collab:<branch>]` | Claude Code (human-driven) | Feature branch work orchestrated by user |
+| `[ai:role@branch]` | Claude Code (sub-agent) | Autonomous work by a delegated role |
+| `[ai:cowork]` | Claude Desktop / Cowork | High-level changes from parallel Cowork sessions |
+
+### `[ai:cowork]` Tag
+
+Used when changes originate from a **Cowork session** (Claude Desktop or similar parallel AI interface). Cowork sessions handle high-level organization — skill creation, inbox triage, agenda updates — while Claude Code sessions handle implementation.
+
+```
+[ai:cowork] feat(vault-boot): cold-start loader for Cowork sessions
+[ai:cowork] chore: update agenda and inbox items
+[ai:cowork] feat(P3): bootstrap productivity memory + task tracking
+```
+
+The `[ai:cowork]` tag does NOT require a feature branch — it commits directly to `development` (or the current working branch).
+
+---
+
 ## Commit Style by Repository
 
 | Repository | Style | Tag Location |
 |------------|-------|--------------|
 | `vault` (Obsidian) | `[collab:branch] message` | Title |
+| `vault` (Cowork) | `[ai:cowork] type(scope): message` | Title |
 | `web` (Workspace) | `type(scope): message` | Body |
 | `awesome` (AwesomeNodes) | `type(scope): message` | Body |
 | `mycv` (My CV) | `type(scope): message` | Body |

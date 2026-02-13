@@ -22,9 +22,9 @@ negative_triggers:
   - simple one-off tasks without tracking
   - work already on master
   - non-git repositories
-version: 2.2.0
+version: 2.3.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-02-08
+last_updated: 2026-02-13
 ---
 
 # Collaboration State Management
@@ -185,6 +185,49 @@ See [Integrations Reference](references/integrations.md) for details.
 
 ---
 
+## Cowork Sessions (Parallel Workflow)
+
+When using **Claude Desktop (Cowork)** alongside **Claude Code**, work splits across two parallel surfaces:
+
+```
+Cowork (Desktop)                    Claude Code (Vault)
+├── High-level organization         ├── Implementation
+├── Skill/plugin creation           ├── Thread orchestration
+├── Inbox triage                    ├── TDD, debugging
+├── Agenda updates                  ├── Multi-agent delegation
+└── Memory sync (.memory/)          └── Git branch workflows
+```
+
+### Commit Attribution
+
+Cowork sessions use the `[ai:cowork]` tag — no feature branch required:
+
+```
+[ai:cowork] feat(vault-boot): cold-start loader for Cowork sessions
+[ai:cowork] chore(P3): update agenda and inbox items
+```
+
+### Inbox Integration
+
+Inbox items can be created from **both** surfaces:
+
+| Source | Path | Example |
+|--------|------|---------|
+| Cowork (external) | `00_Inbox/` via Obsidian MCP | Triage, skill creation, agenda items |
+| Claude Code (internal) | `00_Inbox/` via file system | Thread briefs, project phases, research |
+
+Both surfaces read the same inbox. Coordination happens through `.memory/CLAUDE.md` (shared context) and `coordination/` files (harness state).
+
+### Working Memory
+
+The `.memory/CLAUDE.md` file provides shared context across Cowork and Code sessions:
+- People, terms, project summaries
+- Collab tag conventions
+- Infrastructure references
+- User preferences
+
+---
+
 ## Feature Thread Branches
 
 When a project phase requires multiple parallel implementation threads, use a **shared feature branch** where all sub-agents commit collaboratively.
@@ -239,14 +282,20 @@ Each thread has a verification command that must pass before committing.
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 2.2.0
-last_updated: 2026-02-08
+version: 2.3.0
+last_updated: 2026-02-13
 change_surface: references/ (command details, examples)
 extension_points: references/command-handlers.md (new commands)
 ```
 
 ### Changelog
 
+- **v2.3.0** (2026-02-13): Cowork parallel workflow
+  - Added `[ai:cowork]` commit tag for Claude Desktop / Cowork sessions
+  - Added "Cowork Sessions" section documenting parallel workflow pattern
+  - Documented inbox integration (items from both Cowork and Code surfaces)
+  - Added `.memory/CLAUDE.md` working memory as shared context reference
+  - Updated commit-formats reference with Collaboration Tags section
 - **v2.2.0** (2026-02-08): Two-stage merge workflow
   - Added `/collab promote` command (development → master after E2E validation)
   - `/collab publish` now targets `development` by default (was: `master`)
