@@ -8,14 +8,10 @@ description: >
   Usage:
     /vault-boot          - Full context boot + dashboard + briefing
     /boot                - Alias for /vault-boot
-    /status              - Alias for /vault-boot
 argument-hint: ""
 examples:
   - /vault-boot
   - /boot
-  - /status
-  - lade den vault
-  - was steht an
 ---
 
 # /vault-boot Command
@@ -28,7 +24,6 @@ Teslasoft Vault cold-start loader. Replaces 10+ sequential tool calls with
 ```
 /vault-boot              # Full context boot + dashboard + briefing
 /boot                    # Alias
-/status                  # Alias
 ```
 
 ## Behavior

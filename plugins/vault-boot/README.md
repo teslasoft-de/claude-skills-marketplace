@@ -12,7 +12,6 @@ Parallel-loads all critical vault context (TASKS, PROJECT_STATE, AGENTS, harness
 |---------|-------------|
 | `/vault-boot` | Full context boot + dashboard + briefing |
 | `/boot` | Alias |
-| `/status` | Alias |
 
 ## Performance
 

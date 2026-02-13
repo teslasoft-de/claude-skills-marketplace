@@ -12,7 +12,6 @@ description: |
 triggers:
   - /vault-boot
   - /boot
-  - /status
   - vault laden
   - lade den vault
   - was steht an
