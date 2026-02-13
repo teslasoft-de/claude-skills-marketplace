@@ -130,6 +130,19 @@
       "category": "productivity",
       "keywords": ["vault", "obsidian", "notes", "templates", "frontmatter", "dataview", "PARA", "metadata"],
       "license": "MIT"
+    },
+    {
+      "name": "vault-boot",
+      "source": "./plugins/vault-boot",
+      "description": "Teslasoft Vault cold-start loader for Cowork sessions. Parallel-loads all critical context via Obsidian MCP, opens the dashboard, and renders a structured status briefing.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Teslasoft",
+        "email": "contact@teslasoft.de"
+      },
+      "category": "productivity",
+      "keywords": ["vault", "boot", "session-start", "cold-start", "context", "status", "obsidian", "cowork"],
+      "license": "MIT"
     }
   ]
 }

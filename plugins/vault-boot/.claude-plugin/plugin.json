@@ -1,0 +1,25 @@
+﻿{
+  "name": "vault-boot",
+  "version": "1.0.0",
+  "description": "Teslasoft Vault cold-start loader for Cowork sessions. Loads all critical context files in parallel via Obsidian MCP, opens the dashboard, and presents a structured status briefing.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": "https://github.com/teslasoft-de/claude-skills-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "/vault-boot",
+    "/boot",
+    "/status",
+    "vault",
+    "boot",
+    "session-start",
+    "cold-start",
+    "context-loading",
+    "status",
+    "briefing",
+    "obsidian",
+    "cowork"
+  ]
+}
