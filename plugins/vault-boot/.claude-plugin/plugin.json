@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "vault-boot",
   "version": "1.0.0",
   "description": "This skill should be used at the start of a new Cowork session involving the Teslasoft vault to parallel-load all critical context via Obsidian MCP, open the dashboard, and render a structured status briefing. Not for mid-session status checks (use /jarvis status instead) or file editing operations.",
