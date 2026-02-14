@@ -120,28 +120,16 @@
       "license": "MIT"
     },
     {
-      "name": "vault-knowledge",
-      "source": "./plugins/vault-knowledge",
-      "description": "Vault domain knowledge: note types, PARA structure, templates, frontmatter schemas, metadata values, and Dataview queries for Obsidian vault management.",
-      "version": "1.0.0",
-      "author": {
-        "name": "Teslasoft"
-      },
-      "category": "productivity",
-      "keywords": ["vault", "obsidian", "notes", "templates", "frontmatter", "dataview", "PARA", "metadata"],
-      "license": "MIT"
-    },
-    {
-      "name": "vault-boot",
-      "source": "./plugins/vault-boot",
-      "description": "Teslasoft Vault cold-start loader for Cowork sessions. Parallel-loads all critical context via Obsidian MCP, opens the dashboard, and renders a structured status briefing.",
-      "version": "1.0.0",
+      "name": "vault",
+      "source": "./plugins/vault",
+      "description": "Obsidian vault operations: session bootstrapping, PARA note types, 12 templates, frontmatter schemas, and Dataview queries.",
+      "version": "2.0.0",
       "author": {
         "name": "Teslasoft",
         "email": "contact@teslasoft.de"
       },
       "category": "productivity",
-      "keywords": ["vault", "boot", "session-start", "cold-start", "context", "status", "obsidian", "cowork"],
+      "keywords": ["vault", "obsidian", "boot", "PARA", "notes", "templates", "frontmatter", "metadata", "dataview"],
       "license": "MIT"
     }
   ]

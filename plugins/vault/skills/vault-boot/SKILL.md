@@ -1,11 +1,29 @@
-﻿---
+---
 name: vault-boot
-version: 1.0.0
 description: |
   This skill should be used at the start of a new Cowork session involving the
   Teslasoft vault to parallel-load all critical context via Obsidian MCP, open
   the dashboard, and render a structured status briefing. Not for mid-session
   status checks (use /jarvis status instead) or file editing operations.
+triggers:
+  - /vault
+  - session start
+  - cold start
+  - context recovery
+  - was steht an
+  - project overview
+  - status briefing
+  - load vault context
+negative_triggers:
+  - jarvis status
+  - mid-session check
+  - create note
+  - edit file
+  - git operations
+  - dataview query
+version: 1.0.0
+author: Christian Kusmanow / Claude
+last_updated: 2026-02-14
 ---
 
 # Vault Boot — Teslasoft Cowork Session Loader
