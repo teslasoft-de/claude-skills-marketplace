@@ -94,6 +94,8 @@ side_effects:
 
 ### Step 3: Contract and Evaluation Plan (Before Content!)
 
+> For evaluation levels and rubric dimensions, see `../../evaluation-framework/LEVELS.md` and `../../evaluation-framework/RUBRIC-DIMENSIONS.md`.
+
 Define success **before** writing instructions:
 
 ```yaml

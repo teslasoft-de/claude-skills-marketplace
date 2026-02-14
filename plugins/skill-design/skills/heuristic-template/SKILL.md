@@ -131,6 +131,8 @@ interface RubricCriterion {
 
 See [Rubric Design Guide](references/rubric-design-guide.md) and [Rubric Template](assets/rubric-template.md).
 
+> For rubric design patterns and TypeScript contracts, see `../../evaluation-framework/RUBRIC-SCHEMA.md` and `../../evaluation-framework/CONTRACTS.md`.
+
 ---
 
 ## Step 2: Design Evaluation Pipeline
