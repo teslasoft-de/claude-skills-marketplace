@@ -107,7 +107,23 @@ All collaboration commits use a **tag prefix** to identify the session context:
 |-----|--------|-------|
 | `[collab:<branch>]` | Claude Code (human-driven) | Feature branch work orchestrated by user |
 | `[ai:role@branch]` | Claude Code (sub-agent) | Autonomous work by a delegated role |
+| `[ai:housekeeper@branch]` | Claude Code (housekeeper) | Autonomous vault maintenance by CI-001 loop agent |
 | `[ai:cowork]` | Claude Desktop / Cowork | High-level changes from parallel Cowork sessions |
+
+### `[ai:housekeeper@branch]` Tag
+
+Used when the **housekeeper role** performs autonomous vault maintenance via the CI-001 loop.
+The housekeeper scans for drift, auto-executes low-risk fixes, and creates proposals for
+medium/high-risk items. Commits use the standard `[ai:role@branch]` format with `housekeeper`
+as the role identifier.
+
+```
+[ai:housekeeper@project/P40-housekeeper] chore(P40): S69 verification cycle — VOP-002 drift fix + cycle report
+[ai:housekeeper@master] fix: auto-resolve VOP-002 drift — 3 scripts added to VAULT.md
+```
+
+The housekeeper is typically spawned by Nikola as a background subagent when
+`state.json.housekeeping.pending_count > 0`. It can also run standalone via `/role housekeeper`.
 
 ### `[ai:cowork]` Tag
 
