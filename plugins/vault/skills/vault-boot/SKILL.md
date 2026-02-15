@@ -1,167 +1,118 @@
 ---
 name: vault-boot
 description: |
-  This skill should be used at the start of a new Cowork session involving the
-  Teslasoft vault to parallel-load all critical context via Obsidian MCP, open
-  the dashboard, and render a structured status briefing. Not for mid-session
-  status checks (use /jarvis status instead) or file editing operations.
-triggers:
-  - /vault
-  - session start
-  - cold start
-  - context recovery
-  - was steht an
-  - project overview
-  - status briefing
-  - load vault context
-negative_triggers:
-  - jarvis status
-  - mid-session check
-  - create note
-  - edit file
-  - git operations
-  - dataview query
-version: 1.0.0
+triggers: 
+negative_triggers: 
+version: 2.0.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-02-14
+last_updated: 2026-02-15
+review_status: pending
+reviewed_at: "2026-02-15T13:59:59.157Z"
 ---
 
-# Vault Boot — Teslasoft Cowork Session Loader
+# Vault Boot — Generic Session Loader
 
-This skill eliminates the multi-step cold-start problem when beginning a new
-Cowork session. Instead of 10+ sequential tool calls to piece together vault
-state, this procedure loads everything in two parallel batches and renders a
-single status briefing.
+Loads vault context for role sessions (developer, architect, researcher, e2e-tester,
+doc-specialist, housekeeper). Replaces 10+ sequential tool calls with 2 parallel batches.
 
 ## When to Use
 
-- **Session start**: Every new Cowork session involving the Teslasoft vault
-- **Context recovery**: After a long pause or context window rotation
-- **Status check**: When the user asks "was steht an?" or wants a project overview
-- **Before deep work**: To orient yourself before diving into a specific project
+- **Role session start**: After `/role <name>` when vault context is needed
+- **Context recovery**: After context window rotation or long pause
+- **Orientation**: When user asks "was steht an?" outside Nikola/Cowork
 
 ## When NOT to Use
 
-- Mid-session when context is already loaded (just re-read specific files)
-- For Jarvis-specific commands (use `/jarvis` skill instead if drone is running)
-- For git operations or file modifications
+- **Nikola sessions**: Use `/dashboard` (Jarvis-powered, 6 modes)
+- **Cowork sessions**: Use `/cowork` (delegation-focused, .memory-based)
+- Mid-session when context is already loaded
+- For Jarvis-specific commands (use `/jarvis` skill)
 
-## Prerequisites
+## Complementary Tools
 
-The Obsidian MCP server must be connected and serving the Teslasoft vault.
-If `obsidian_get_file_contents` calls fail, fall back to direct file reads
-from the vault root directory.
+| Tool | Actor | Use |
+|------|-------|-----|
+| `/vault` (this) | Role sessions | Generic vault context loader |
+| `/dashboard` | Nikola (Claude Code) | Interactive command center, orchestration |
+| `/cowork` | Cowork (Claude Desktop) | Delegation-focused briefing, decisions |
+| `00_Dashboard/dashboard.html` | Human (browser) | Visual Kanban, zero AI cost |
 
 ## Procedure
 
-### Step 1 — Parallel Core Load (single tool-call turn)
+### Step 1 — Parallel Core Load
 
-Fire ALL of these `obsidian_get_file_contents` calls in one parallel batch:
+Fire ALL of these in one parallel batch (Obsidian MCP or direct reads):
 
 | # | File | Purpose |
 |---|------|---------|
 | 1 | `TASKS.md` | Active/waiting/someday tasks |
 | 2 | `PROJECT_STATE.md` | Goal status, active projects, KRs, constraints |
 | 3 | `AGENTS.md` | Vault conventions, PARA structure, edit rules |
-| 4 | `coordination/harness-control.md` | Thread control, active threads, CI-001 |
-| 5 | `coordination/improvement-queue.md` | Pending improvements, recent implementations |
+| 4 | `coordination/harness-control.md` | Thread control, active threads |
+| 5 | `coordination/improvement-queue.md` | Pending improvements |
 | 6 | `coordination/policies/policies.index.yaml` | Active policy catalog |
 
-That is 6 parallel calls in a single message. This is the most important
-optimization — it replaces 6 sequential round-trips with 1.
+6 parallel calls in a single message — replaces 6 sequential round-trips.
 
-### Step 2 — Parallel Extended Load (single tool-call turn)
+### Step 2 — Parallel Extended Load
 
-After Step 1 completes, fire these calls in parallel:
+After Step 1, fire these in parallel:
 
 | # | Call | Purpose |
 |---|------|---------|
-| 7 | `obsidian_list_files_in_dir("coordination/threads")` | Active thread specs |
-| 8 | `obsidian_list_files_in_dir("coordination/agent-state")` | Agent state files |
-| 9 | `obsidian_list_files_in_dir("00_Inbox")` | Inbox item count |
-| 10 | `obsidian_get_file_contents("Dashboard.md")` | Dataview queries reference |
+| 7 | List `coordination/threads/` | Active thread specs |
+| 8 | List `coordination/agent-state/` | Agent state files |
+| 9 | List `00_Inbox/` | Inbox item count |
 
-### Step 3 — Open Dashboard
+### Step 3 — Service Check (optional)
 
-Open the dashboard in the default browser using a platform-appropriate command:
+If drone is likely running (Claude Code session), check health:
 
-In Claude Code sessions (WSL), use:
 ```bash
-cmd.exe /c start "" "$(wslpath -w '00_Dashboard/dashboard.html')"
+pnpm health
 ```
 
-In Windows Shell, use:
-```powershell
-Start-Process "00_Dashboard\dashboard.html"
-```
-
-If neither is available, note the path `00_Dashboard/dashboard.html` for manual opening.
-
-This is non-blocking and takes <1 second. Do NOT wait for Chrome tab context
-or navigate via Chrome MCP — the shell approach is faster and more reliable.
+Skip in environments where drone is unavailable (Cowork, standalone).
 
 ### Step 4 — Render Status Briefing
 
-Compile the loaded data into this exact template. Keep it concise — the user
-can drill down into any area on request.
-
 ```markdown
-## Teslasoft Vault — Status ({date})
+## Vault Status — {date}
 
 **Goal Q1 2026:** {goal_description}
 | KR | Status | Project |
 |----|--------|---------|
-| {kr1} | {status} | {project_link} |
-| {kr2} | {status} | {project_link} |
-| {kr3} | {status} | {project_link} |
+| {kr} | {status} | {project_link} |
 
-**Active Tasks:**
-{render each active task from TASKS.md as a bullet}
-
-**Blocked:** {list blocked tasks with reason}
-
-**Harness:** {master_switch on/off}, {N} active threads, {N} archived
+**Active Tasks:** {bullet list from TASKS.md}
+**Blocked:** {list with reasons}
 **Inbox:** {N} items
-**Improvements:** {N} pending, {N} implemented this week
-**Policies:** {N} active ({list key policy IDs})
-
-**Dashboard:** Opened in browser
+**Threads:** {N} active
+**Services:** {drone: up/down, rc_watcher: up/down, plugin: up/down}
 ```
 
 ### Step 5 — Ready Prompt
 
-End with a brief ready message in the user's language (German for Christian):
+End in user's language (German for Christian):
 
 > Kontext geladen. Womit moechtest du weitermachen?
 
-If active threads or P0/P1 alerts exist, surface them prominently before the
-ready prompt.
+Surface P0/P1 alerts prominently before the ready prompt if they exist.
 
 ## Fallback Strategy
 
-If Obsidian MCP is unreachable or timing out:
-
-1. **Try direct reads**: Read files from the vault root directory with timeout 10s
-2. **Partial boot**: If some files fail, render what you have and note
-   which sections are missing
-3. **Never block**: A partial briefing is better than no briefing. Present
-   what loaded and offer to retry failed sections.
+1. **Try Obsidian MCP first**: `obsidian_get_file_contents` calls
+2. **Fall back to direct reads**: Read from vault root with 10s timeout
+3. **Partial boot**: Render what loaded, note missing sections
+4. **Never block**: Partial briefing > no briefing
 
 ## Performance Target
 
-The entire boot procedure should complete in **2 tool-call turns** (Steps 1+2
-as parallel batches) plus 1 turn for the dashboard + rendering. Total wall
-time target: < 15 seconds, down from ~60 seconds with sequential loading.
+2 tool-call turns (parallel batches) + 1 rendering turn. Target: < 15 seconds.
 
-## Internals for Context
+## Vault Structure Reference
 
-These are facts about the vault that help you interpret the loaded data
-correctly. You don't need to present these to the user, but they inform your
-understanding.
-
-- **PARA structure**: 00_Inbox, 10_Goals, 20_Projects, 30_Areas, 40_Resources,
-  50_Collab, 60_Science, 70_Skills, 90_Archive
-- **Language convention**: Goal/project names are German, technical content English
-- **Thread IDs**: Format `T-P{project}-{role_initial}{N}` (e.g., T-P38-T9)
-- **Session numbering**: monotonically increasing across all projects
-- **Drone service**: localhost:3737 (may not be running in Cowork context)
+- **PARA**: 00_Inbox, 10_Goals, 20_Projects, 30_Areas, 40_Resources, 50_Collab, 60_Science, 70_Skills, 90_Archive
+- **Language**: Goal/project names German, technical content English
+- **Scripts**: Use `pnpm <script>` commands (VOP-001), see package.json
+- **Services**: drone (3737), rc_watcher (27141), plugin (esbuild watch)
