@@ -1,13 +1,24 @@
 ---
 name: vault-boot
 description: |
-triggers: 
-negative_triggers: 
+  Load vault context for role sessions (developer, architect, researcher, etc.).
+  Replaces 10+ sequential tool calls with 2 parallel batches. Use at session start
+  or after context recovery. Not for Nikola (/dashboard) or Cowork (/cowork).
+triggers:
+  - vault boot
+  - vault context
+  - load vault
+  - session start
+  - was steht an
+negative_triggers:
+  - dashboard
+  - cowork
+  - nikola
 version: 2.0.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-02-15
-review_status: pending
-reviewed_at: "2026-02-15T13:59:59.157Z"
+last_updated: 2026-02-16
+review_status: reviewed
+reviewed_at: "2026-02-16T15:10:00.000Z"
 ---
 
 # Vault Boot — Generic Session Loader
