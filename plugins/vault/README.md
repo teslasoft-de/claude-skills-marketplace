@@ -42,12 +42,14 @@ The vault-boot skill executes a 5-step procedure:
 | Tier | Condition | Behavior |
 |------|-----------|----------|
 | **Primary** | Obsidian MCP connected | Parallel MCP calls (fastest) |
-| **Fallback** | MCP unreachable | Direct file reads via Read tool (10s timeout) |
+| **Secondary** | Vault MCP running (port 3838) | `vault_read` calls via Streamable HTTP (no Obsidian needed) |
+| **Fallback** | Both MCP unreachable | Direct file reads via Read tool (10s timeout) |
 | **Partial** | Some files fail | Render available sections, list missing with warnings |
 
 ## Prerequisites
 
-- **Obsidian MCP server** — Connected and serving the Teslasoft vault
+- **Obsidian MCP server** — Connected and serving the Teslasoft vault (primary)
+- **Vault MCP server** — `pnpm mcp:start` on port 3838, filesystem-based (secondary, no Obsidian needed)
 - **Teslasoft vault** — Active vault context with PARA folder structure
 - **Dashboard HTML** — `00_Dashboard/dashboard.html` for browser open step
 

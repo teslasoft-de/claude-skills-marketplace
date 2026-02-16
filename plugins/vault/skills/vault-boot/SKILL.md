@@ -101,10 +101,11 @@ Surface P0/P1 alerts prominently before the ready prompt if they exist.
 
 ## Fallback Strategy
 
-1. **Try Obsidian MCP first**: `obsidian_get_file_contents` calls
-2. **Fall back to direct reads**: Read from vault root with 10s timeout
-3. **Partial boot**: Render what loaded, note missing sections
-4. **Never block**: Partial briefing > no briefing
+1. **Try Obsidian MCP first**: `obsidian_get_file_contents` calls (requires Obsidian running)
+2. **Try Vault MCP**: `vault_read` calls via vault-mcp server (port 3838, filesystem-based, no Obsidian needed)
+3. **Fall back to direct reads**: Read from vault root with 10s timeout
+4. **Partial boot**: Render what loaded, note missing sections
+5. **Never block**: Partial briefing > no briefing
 
 ## Performance Target
 
@@ -115,4 +116,4 @@ Surface P0/P1 alerts prominently before the ready prompt if they exist.
 - **PARA**: 00_Inbox, 10_Goals, 20_Projects, 30_Areas, 40_Resources, 50_Collab, 60_Science, 70_Skills, 90_Archive
 - **Language**: Goal/project names German, technical content English
 - **Scripts**: Use `pnpm <script>` commands (VOP-001), see package.json
-- **Services**: drone (3737), rc_watcher (27141), plugin (esbuild watch)
+- **Services**: drone (3737), vault-mcp (3838), rc_watcher (27141), plugin (esbuild watch)
