@@ -104,8 +104,12 @@ Surface P0/P1 alerts prominently before the ready prompt if they exist.
 The vault-boot skill supports **three data sources** with automatic fallback:
 
 1. **Obsidian MCP** (preferred for live vault): Uses `obsidian_get_file_contents` when Obsidian is running — provides live view of current vault state
-2. **Vault MCP** (preferred for automation): Uses `vault_read`, `vault_list` via vault-mcp server (port 3838) — filesystem-based, no Obsidian needed, enables Cowork sessions
+2. **Vault MCP** (preferred for automation): Uses `vault_read`, `vault_list` via vault-mcp server with dual-transport support:
+   - **HTTP** (port 3838): Available in Claude Code sessions; requires `pnpm mcp:bg` to start the server
+   - **Stdio** (WSL bun): Available in Claude Desktop sessions via `coordination/vault-mcp/src/stdio.ts`; automatically configured in `claude_desktop_config.json`
 3. **Direct filesystem** (fallback): Standard Read/Glob tools with absolute paths
+
+**Note for Cowork sessions:** Claude Desktop uses stdio transport — no HTTP server startup needed. The stdio connection is independent and automatically configured.
 
 **Server health verification:** Use `server_health` MCP tool to verify vault-mcp server availability before attempting vault operations. This is particularly useful in Cowork sessions running in Claude Desktop (Hyper-V VM) where filesystem access is unavailable.
 
