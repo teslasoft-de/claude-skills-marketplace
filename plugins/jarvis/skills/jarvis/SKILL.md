@@ -324,6 +324,17 @@ Fast-forward merges skip hooks entirely — use `pnpm redeploy` manually.
 | Alert endpoint fails | Query SQLite `alerts` table directly, or use cached state.json `alerts` field |
 | Query endpoint fails | Answer from state.json best-effort |
 
+## MCP Integration
+
+Jarvis data is accessible through **two interfaces**:
+
+1. **HTTP API** (primary): `curl http://localhost:3737/jarvis/*` endpoints — used by dashboard skill and Claude Code sessions
+2. **MCP Tools** (read-only alternative): `jarvis_status`, `jarvis_alerts`, `jarvis_collect`, `jarvis_health` — provides vault-safe read-only access without HTTP dependencies
+
+The Vault MCP Server exposes Jarvis state via MCP tools, enabling Cowork sessions (Claude Desktop in Hyper-V) to read Jarvis data without direct filesystem or HTTP access. All write operations (alert resolution, review processing) still require the HTTP API. MCP tools are read-only and provide a subset of HTTP functionality optimized for status checks and briefings.
+
+**Note:** The Jarvis collector runs inside the Drone sidecar and uses direct `database.js` function imports (not HTTP self-fetch) to avoid event loop contention. See "Extraction Strategy" section for details.
+
 ## Architecture
 
 ### Data Flow

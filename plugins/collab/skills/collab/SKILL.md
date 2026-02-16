@@ -162,6 +162,16 @@ See [Integrations Reference](references/integrations.md) for details.
 
 ---
 
+## MCP Integration
+
+The collab skill operates primarily through **git commands** (via Bash tool), not vault I/O operations. MCP integration is minimal:
+
+- **No vault MCP tools used**: All operations use `git` CLI commands directly
+- **Session context file**: Reads/writes `session-context.json` via filesystem (or `vault_read`/`vault_write` when available in MCP environments)
+- **Branch metadata**: Stored in git refs and commit messages, not vault frontmatter
+
+Collab works identically in both Claude Code (filesystem) and Cowork (MCP) environments since git operations are environment-agnostic. The only vault-specific integration is optional reading of project metadata (P*.md files) to enrich commit messages or branch context.
+
 ## Security & Permissions
 
 - **Required tools:** Bash (git commands), Read, Write
