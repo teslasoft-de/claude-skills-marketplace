@@ -31,6 +31,19 @@ Other active branches:
 - agenda/weekly-sync (1 week ago)
 ```
 
+### MCP Fallback
+
+When Bash is unavailable (Cowork/Desktop), use `vault-mcp` git tools:
+
+| Step | Bash | MCP Tool |
+|------|------|----------|
+| Get current branch | `git branch --show-current` | `git_branch` |
+| Get status | `git status --short` | `git_status` |
+| List branches | `git branch -a` | `git_branch(all: true)` |
+| Recent commits | `git log --oneline -5` | `git_log(limit: 5)` |
+
+The `git_branch` tool returns the current branch name directly. The `git_status` tool returns file status in the same short format. No behavioral differences.
+
 ---
 
 ## /collab start
@@ -70,6 +83,19 @@ Status: Created and switched
 
 Initial commit created. Use `/collab save` to commit progress.
 ```
+
+### MCP Fallback
+
+When Bash is unavailable (Cowork/Desktop), use `vault-mcp` git tools:
+
+| Step | Bash | MCP Tool |
+|------|------|----------|
+| Check clean state | `git status --short` | `git_status` |
+| Fetch latest | `git fetch origin` | `git_fetch(remote: "origin")` |
+| Create & switch branch | `git checkout -b <branch>` | `git_checkout(branch, create: true)` |
+| Initial commit | `git commit --allow-empty -m "..."` | `git_commit(message: "...", allow_empty: true)` |
+
+**Note:** `git_checkout` with `create: true` combines `git checkout -b` into a single call. The `git_fetch` remote parameter should use the detected remote name (may not be `origin` — check with `git_remote` first).
 
 ---
 
@@ -130,6 +156,18 @@ Commit: feat(docs): add E2E tests to docs module
 Progress saved. Use `/collab checkpoint` when ready to push.
 ```
 
+### MCP Fallback
+
+When Bash is unavailable (Cowork/Desktop), use `vault-mcp` git tools:
+
+| Step | Bash | MCP Tool |
+|------|------|----------|
+| Stage all changes | `git add -A` | `git_add(paths: ["."])` |
+| Get branch name | `git branch --show-current` | `git_branch` |
+| Commit | `git commit -m "<message>"` | `git_commit(message: "<message>")` |
+
+**Note:** `git_add(paths: ["."])` stages all changes (equivalent to `git add -A`). Commit message formatting (collab tag, conventional commits) is identical in both paths.
+
 ---
 
 ## /collab checkpoint
@@ -159,6 +197,18 @@ Summary:
 - 8 files changed
 - Topics: Licensing analysis, git history review, scope definition
 ```
+
+### MCP Fallback
+
+When Bash is unavailable (Cowork/Desktop), use `vault-mcp` git tools:
+
+| Step | Bash | MCP Tool |
+|------|------|----------|
+| Save (if needed) | See `/collab save` MCP fallback above | |
+| Push to remote | `git push -u origin <branch>` | `git_push(remote, branch, set_upstream: true)` |
+| Get log summary | `git log --oneline -N` | `git_log(limit: N)` |
+
+**Note:** `git_push` with `set_upstream: true` combines `-u` flag behavior. Use `git_remote` to detect the correct remote name before pushing.
 
 ---
 
@@ -319,6 +369,27 @@ Publishing collaboration to master...
 Collaboration published to master!
 ```
 
+### MCP Fallback
+
+When Bash is unavailable (Cowork/Desktop), use `vault-mcp` git tools:
+
+| Step | Bash | MCP Tool |
+|------|------|----------|
+| Get current branch | `git branch --show-current` | `git_branch` |
+| Detect remote | `git remote \| head -1` | `git_remote` |
+| Push branch | `git push $REMOTE <branch>` | `git_push(remote, branch)` |
+| Push to target (refspec) | `git push $REMOTE <branch>:$TARGET` | `git_push(remote, branch, refspec: "<branch>:$TARGET")` |
+| Fetch target ref | `git fetch $REMOTE $TARGET:$TARGET` | `git_fetch(remote)` |
+| Delete local branch | `git branch -d <branch>` | `git_branch_delete(branch)` |
+| Delete remote branch | `git push $REMOTE --delete <branch>` | `git_branch_delete(branch, remote: "$REMOTE")` |
+| Switch to target | `git checkout $TARGET` | `git_checkout(branch: "$TARGET")` |
+| Force push (amend) | `git push --force-with-lease` | `git_push(force_with_lease: true)` |
+
+**Behavioral differences:**
+- The `git_push` refspec parameter handles the `<src>:<dst>` syntax for remote-only fast-forward
+- `git_branch_delete` with `remote` parameter combines local and remote deletion semantics
+- Vault-specific steps (agenda update, sync, repomix) still require filesystem access; in Cowork these are skipped with a warning
+
 ---
 
 ## /collab promote
@@ -427,6 +498,21 @@ Development promoted to master successfully!
 Staying on development branch.
 ```
 
+### MCP Fallback
+
+When Bash is unavailable (Cowork/Desktop), use `vault-mcp` git tools:
+
+| Step | Bash | MCP Tool |
+|------|------|----------|
+| Get current branch | `git branch --show-current` | `git_branch` |
+| Detect remote | `git remote \| head -1` | `git_remote` |
+| Push development | `git push $REMOTE development` | `git_push(remote, branch: "development")` |
+| Push to master (refspec) | `git push $REMOTE development:master` | `git_push(remote, branch: "development", refspec: "development:master")` |
+| Fetch master ref | `git fetch $REMOTE master:master` | `git_fetch(remote)` |
+| Force push (amend) | `git push --force-with-lease` | `git_push(force_with_lease: true)` |
+
+**Behavioral differences:** Same as `/collab publish` MCP fallback. Vault-specific steps (agenda, sync, repomix) are skipped in Cowork with a warning. The development branch is never deleted after promote in either environment.
+
 ---
 
 ## /collab resume
@@ -465,6 +551,21 @@ Files changed (since branch):
 Ready to continue. What would you like to work on?
 ```
 
+### MCP Fallback
+
+When Bash is unavailable (Cowork/Desktop), use `vault-mcp` git tools:
+
+| Step | Bash | MCP Tool |
+|------|------|----------|
+| Fetch latest | `git fetch origin` | `git_fetch(remote: "origin")` |
+| Switch to branch | `git checkout <branch>` | `git_checkout(branch)` |
+| Pull latest | `git pull origin <branch>` | `git_pull(remote: "origin", branch)` |
+| Recent commits | `git log --oneline -5` | `git_log(limit: 5)` |
+| Changed files | `git diff` | `git_diff` |
+| Uncommitted changes | `git status --short` | `git_status` |
+
+**Note:** Use `git_remote` to detect the correct remote name before fetch/pull operations.
+
 ---
 
 ## /collab list
@@ -498,6 +599,17 @@ AwesomeNodes:
 Use `/collab resume <branch>` to continue.
 ```
 
+### MCP Fallback
+
+When Bash is unavailable (Cowork/Desktop), use `vault-mcp` git tools:
+
+| Step | Bash | MCP Tool |
+|------|------|----------|
+| List all branches | `git branch -a` | `git_branch(all: true)` |
+| Recent commits per branch | `git log --oneline -1 <branch>` | `git_log(limit: 1)` |
+
+**Note:** `git_branch(all: true)` returns both local and remote branches. Filtering for collaboration patterns (e.g., `project/`, `feature/`) is done in the same way as the Bash path — by parsing the branch list output.
+
 ---
 
 ## /collab abandon
@@ -511,6 +623,19 @@ Use `/collab resume <branch>` to continue.
    - Delete local branch: `git branch -D <branch-name>`
    - Delete remote branch (if exists): `git push origin --delete <branch-name>`
 4. Report completion
+
+### MCP Fallback
+
+When Bash is unavailable (Cowork/Desktop), use `vault-mcp` git tools:
+
+| Step | Bash | MCP Tool |
+|------|------|----------|
+| Get current branch | `git branch --show-current` | `git_branch` |
+| Switch to master | `git checkout master` | `git_checkout(branch: "master")` |
+| Delete local branch | `git branch -D <branch>` | `git_branch_delete(branch, force: true)` |
+| Delete remote branch | `git push origin --delete <branch>` | `git_branch_delete(branch, remote: "origin")` |
+
+**Note:** `git_branch_delete` with `force: true` is equivalent to `git branch -D` (force delete regardless of merge status). Use `git_remote` to detect the correct remote name before deleting the remote branch.
 
 ---
 

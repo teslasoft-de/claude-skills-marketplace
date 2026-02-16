@@ -22,9 +22,9 @@ negative_triggers:
   - simple one-off tasks without tracking
   - work already on master
   - non-git repositories
-version: 2.3.0
+version: 2.4.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-02-13
+last_updated: 2026-02-16
 ---
 
 # Collaboration State Management
@@ -164,13 +164,58 @@ See [Integrations Reference](references/integrations.md) for details.
 
 ## MCP Integration
 
-The collab skill operates primarily through **git commands** (via Bash tool), not vault I/O operations. MCP integration is minimal:
+The collab skill supports two execution environments with automatic fallback:
 
-- **No vault MCP tools used**: All operations use `git` CLI commands directly
-- **Session context file**: Reads/writes `session-context.json` via filesystem (or `vault_read`/`vault_write` when available in MCP environments)
-- **Branch metadata**: Stored in git refs and commit messages, not vault frontmatter
+### Environment Detection
 
-Collab works identically in both Claude Code (filesystem) and Cowork (MCP) environments since git operations are environment-agnostic. The only vault-specific integration is optional reading of project metadata (P*.md files) to enrich commit messages or branch context.
+| Environment | Detection | Git Surface |
+|-------------|-----------|-------------|
+| **Claude Code** | Bash tool available | `git` CLI via Bash |
+| **Cowork (Claude Desktop)** | No Bash, MCP tools available | `vault-mcp` git tools |
+
+**Strategy:** Attempt Bash first. If unavailable (Cowork/Desktop), fall back to equivalent `vault-mcp` git tools. All collab commands work in both environments with identical semantics.
+
+### Tool Mapping
+
+Every git operation in collab has a corresponding MCP tool fallback:
+
+| Collab Operation | Bash Command | MCP Tool |
+|---|---|---|
+| Get branch | `git branch --show-current` | `git_branch` |
+| Get status | `git status --short` | `git_status` |
+| Fetch | `git fetch <remote>` | `git_fetch(remote)` |
+| Checkout | `git checkout [-b] <branch>` | `git_checkout(branch, create?)` |
+| Stage all | `git add -A` | `git_add(paths: ["."])` |
+| Commit | `git commit -m <msg>` | `git_commit(message)` |
+| Push | `git push -u <remote> <branch>` | `git_push(remote, branch, set_upstream)` |
+| Push refspec | `git push <remote> <src>:<dst>` | `git_push(remote, branch, refspec)` |
+| Push force | `git push --force-with-lease` | `git_push(force_with_lease: true)` |
+| Pull | `git pull <remote> <branch>` | `git_pull(remote, branch)` |
+| Delete branch (local) | `git branch [-d\|-D] <branch>` | `git_branch_delete(branch, force?)` |
+| Delete branch (remote) | `git push <remote> --delete <branch>` | `git_branch_delete(branch, remote: <remote>)` |
+| List branches | `git branch -a` | `git_branch(all: true)` |
+| List remotes | `git remote` | `git_remote` |
+| Log | `git log --oneline -N` | `git_log(limit)` |
+| Diff | `git diff` | `git_diff(staged?)` |
+| Empty commit | `git commit --allow-empty` | `git_commit(message, allow_empty: true)` |
+
+### Fallback Behavior
+
+1. **Transparent:** Users see identical output regardless of environment
+2. **Atomic:** If a multi-step command fails mid-way, the same recovery steps apply in both paths
+3. **Session context:** Read/written via filesystem in Claude Code, via `vault_read`/`vault_write` in Cowork
+4. **Branch metadata:** Stored in git refs and commit messages (environment-agnostic)
+
+### Error Handling (MCP Path)
+
+When MCP git tools are unavailable or return errors:
+
+- **Tool not found:** Report that `vault-mcp` server may not be running; suggest starting it with `pnpm dev` (from `coordination/drone/`)
+- **Connection error:** Report MCP server unreachable; suggest checking Drone sidecar status
+- **Permission error:** Report and suggest verifying git credentials are configured
+- **Partial failure:** Same recovery patterns as Bash path (see [Failure Modes](#failure-modes--recovery))
+
+See [Command Handlers](references/command-handlers.md) for per-command MCP fallback details.
 
 ## Security & Permissions
 
@@ -292,14 +337,20 @@ Each thread has a verification command that must pass before committing.
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 2.3.0
-last_updated: 2026-02-13
+version: 2.4.0
+last_updated: 2026-02-16
 change_surface: references/ (command details, examples)
 extension_points: references/command-handlers.md (new commands)
 ```
 
 ### Changelog
 
+- **v2.4.0** (2026-02-16): MCP git fallback for Cowork environments
+  - Replaced minimal MCP section with comprehensive fallback documentation
+  - Added environment detection strategy (Bash vs MCP)
+  - Added full tool mapping table (17 git operations with MCP equivalents)
+  - Documented fallback behavior and MCP-specific error handling
+  - Updated command-handlers.md with per-command MCP fallback subsections
 - **v2.3.0** (2026-02-13): Cowork parallel workflow
   - Added `[ai:cowork]` commit tag for Claude Desktop / Cowork sessions
   - Added "Cowork Sessions" section documenting parallel workflow pattern
