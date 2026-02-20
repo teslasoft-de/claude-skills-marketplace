@@ -142,6 +142,10 @@ Detailed validation checklist before finalizing any skill design.
 - [ ] Dependencies on other skills explicit
 - [ ] Composition points documented
 
+### Version Sync
+- [ ] `plugin.json` `version` matches SKILL.md metadata `version` (cross-check)
+- [ ] `plugin.json` `version` bumped if any content changed since last release
+
 ---
 
 ## Validation Command

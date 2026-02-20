@@ -259,6 +259,8 @@ claude plugin validate "path/to/marketplace"
 
 **If validation fails**: Check error for "Unrecognized key", remove field, re-validate.
 
+If any skill content changed since last release, bump `plugin.json` version (semver patch minimum). The plugin cache keys on this version — unchanged versions cause stale caches even when content differs.
+
 #### Combined Validation Checklist
 
 - [ ] Passes agentskills.io spec requirements
@@ -290,6 +292,7 @@ Before finalizing any skill, verify:
 - [ ] **Evaluation readiness**: definition of done + deterministic checks defined
 - [ ] **Security posture**: least privilege, confirmations for destructive actions, trust boundaries explicit
 - [ ] **Runtime validation**: `claude plugin validate` passes (REQUIRED before commit)
+- [ ] **Version sync**: `plugin.json` version bumped if any skill content changed; matches SKILL.md metadata version
 
 ---
 
@@ -326,11 +329,12 @@ Before finalizing any skill, verify:
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.1.0
-last_updated: 2026-02-01
+version: 1.2.0
+last_updated: 2026-02-20
 source: Agent Skills Reference (00_Inbox/Agent Skills Reference.txt)
 spec_reference: https://agentskills.io/specification
 changelog:
+  - "1.2.0: Added plugin.json version-bump requirement to SDL exit checklist and Step 9b (closes cache-staleness gap)"
   - "1.1.0: Added Claude Code plugin validation (Step 9b) - fixes depends_on schema issue"
   - "1.0.0: Initial SDL methodology"
 ```
