@@ -142,9 +142,12 @@ Detailed validation checklist before finalizing any skill design.
 - [ ] Dependencies on other skills explicit
 - [ ] Composition points documented
 
-### Version Sync
-- [ ] `plugin.json` `version` matches SKILL.md metadata `version` (cross-check)
-- [ ] `plugin.json` `version` bumped if any content changed since last release
+### Version Sync (3-File — See Step 9c)
+- [ ] Version bumped if any skill content changed since last release
+- [ ] `SKILL.md` metadata `version:` updated
+- [ ] `plugin.json` `"version"` updated and matches SKILL.md
+- [ ] `marketplace.json` entry `"version"` updated and matches SKILL.md
+- [ ] All three files confirmed to show the same version string
 
 ---
 

@@ -259,13 +259,36 @@ claude plugin validate "path/to/marketplace"
 
 **If validation fails**: Check error for "Unrecognized key", remove field, re-validate.
 
-If any skill content changed since last release, bump `plugin.json` version (semver patch minimum). The plugin cache keys on this version — unchanged versions cause stale caches even when content differs.
+If any skill content changed since last release, bump the version (semver patch minimum). The plugin cache keys on this version — unchanged versions cause stale caches even when content differs.
+
+#### 9c: Version Sync Procedure (MANDATORY)
+
+Versions exist in **three files** that MUST stay in sync. After any skill content change:
+
+1. **Decide new version** — patch for fixes, minor for content changes, major for breaking changes
+2. **Update all three locations** — skip none:
+
+| # | File | Field | How to find |
+|---|------|-------|-------------|
+| 1 | `skills/<name>/SKILL.md` | `version:` in Metadata block | Bottom of SKILL.md |
+| 2 | `.claude-plugin/plugin.json` | `"version"` | Plugin root |
+| 3 | `../../.claude-plugin/marketplace.json` | `"version"` in this plugin's entry | Marketplace root, search for plugin name |
+
+3. **Verify** — grep all three files for the version string to confirm they match:
+```bash
+grep -r '"version"' path/to/plugin/.claude-plugin/plugin.json
+grep -r '"version"' path/to/marketplace/.claude-plugin/marketplace.json | grep <plugin-name> -A2
+grep 'version:' path/to/skill/SKILL.md
+```
+
+> **Why all three?** `plugin.json` controls Claude Code's plugin cache. `marketplace.json` controls the marketplace listing. `SKILL.md` metadata is the source of truth for the skill itself. A mismatch between any of these causes stale loading or confusing version reports.
 
 #### Combined Validation Checklist
 
 - [ ] Passes agentskills.io spec requirements
 - [ ] Passes `claude plugin validate` command
 - [ ] No unrecognized keys in plugin.json
+- [ ] Version synced across all three files (SKILL.md, plugin.json, marketplace.json)
 
 ### Step 10: Maintainability and Lifecycle
 
@@ -292,7 +315,7 @@ Before finalizing any skill, verify:
 - [ ] **Evaluation readiness**: definition of done + deterministic checks defined
 - [ ] **Security posture**: least privilege, confirmations for destructive actions, trust boundaries explicit
 - [ ] **Runtime validation**: `claude plugin validate` passes (REQUIRED before commit)
-- [ ] **Version sync**: `plugin.json` version bumped if any skill content changed; matches SKILL.md metadata version
+- [ ] **Version sync (3-file)**: version bumped in ALL of: SKILL.md metadata, plugin.json, marketplace.json — all three match (see Step 9c)
 
 ---
 
@@ -329,11 +352,12 @@ Before finalizing any skill, verify:
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.2.0
-last_updated: 2026-02-20
+version: 1.3.0
+last_updated: 2026-02-24
 source: Agent Skills Reference (00_Inbox/Agent Skills Reference.txt)
 spec_reference: https://agentskills.io/specification
 changelog:
+  - "1.3.0: Added Step 9c — mandatory 3-file version sync procedure (SKILL.md + plugin.json + marketplace.json) with table and verification command"
   - "1.2.0: Added plugin.json version-bump requirement to SDL exit checklist and Step 9b (closes cache-staleness gap)"
   - "1.1.0: Added Claude Code plugin validation (Step 9b) - fixes depends_on schema issue"
   - "1.0.0: Initial SDL methodology"
