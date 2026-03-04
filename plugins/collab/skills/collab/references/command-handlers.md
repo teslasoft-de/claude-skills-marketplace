@@ -175,9 +175,12 @@ When Bash is unavailable (Cowork/Desktop), use `vault-mcp` git tools:
 **Commit and push for handoff:**
 
 1. Run save workflow first (if uncommitted changes exist)
-2. Push to origin: `git push -u origin <branch-name>`
-3. Report push status and branch URL (if available)
-4. Show summary for conversation handoff
+2. **Squash (LR-COM-002):** Check commit count since last push: `git rev-list @{u}..HEAD --count`
+   - If count > 1: `git reset --soft HEAD~{count}` then recommit with one atomic COM-001 message
+   - If count == 1 or no upstream yet: skip squash
+3. Push to remote: `git push -u <remote> <branch-name>` (use `git remote` to detect correct name — GIT-006)
+4. Report push status and branch URL (if available)
+5. Show summary for conversation handoff
 
 **Example:**
 ```

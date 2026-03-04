@@ -22,9 +22,9 @@ negative_triggers:
   - simple one-off tasks without tracking
   - work already on master
   - non-git repositories
-version: 2.4.0
+version: 2.5.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-02-16
+last_updated: 2026-03-04
 ---
 
 # Collaboration State Management
