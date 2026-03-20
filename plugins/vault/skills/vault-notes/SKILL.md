@@ -24,9 +24,9 @@ negative_triggers:
   - dataview query
   - frontmatter schema
   - metadata values
-version: 1.1.0
+version: 1.2.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-03-20
+last_updated: 2026-03-21
 ---
 
 # Vault Notes
@@ -182,6 +182,15 @@ patreonURL: https://...
 ### Science (60_Science/)
 
 **Naming:** `[Topic Name].md`
+
+**Frontmatter:**
+```yaml
+---
+type: research
+status: exploring | active | blocked | parked | concluded | integrated
+created: YYYY-MM-DD
+---
+```
 
 **Usage:** Research notes and architectural explorations (e.g., Platform Agent Architecture)
 
@@ -365,12 +374,13 @@ patreonURL: https://...
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.1.0
-last_updated: 2026-03-20
+version: 1.2.0
+last_updated: 2026-03-21
 source: Extracted from CLAUDE.md (Core Principles, Folder Structure, Note Types, Working with Notes, Common Tasks)
 change_surface: Note type patterns, common tasks, folder structure
 extension_points: Add new note types, update common tasks
 changelog:
   - "1.0.0: Initial extraction from CLAUDE.md"
   - "1.1.0: P56-W4 — fix type: ressource → resource (canonical English spelling); update Goal status values (add reviewing, partial)"
+  - "1.2.0: P56-W5 — add Science frontmatter block with 6 canonical status values"
 ```

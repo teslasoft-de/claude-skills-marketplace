@@ -21,7 +21,7 @@ negative_triggers:
   - PARA structure
   - dataview query
   - frontmatter schema reference
-version: 1.1.0
+version: 1.2.0
 author: Christian Kusmanow / Claude
 last_updated: 2026-03-21
 ---
@@ -110,7 +110,7 @@ All 12 Obsidian template specifications for the Teslasoft vault. Templates are i
 **Purpose:** Reference materials, tools, frameworks
 
 **Key Fields:**
-- `type: ressource`
+- `type: resource`
 - `category:` (AI, IoT, Hosting, etc.)
 - `repoPath:` (optional)
 - `created: YYYY-MM-DD` (auto-generated)
@@ -317,7 +317,7 @@ All 12 Obsidian template specifications for the Teslasoft vault. Templates are i
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.1.0
+version: 1.2.0
 last_updated: 2026-03-21
 source: Extracted from CLAUDE.md (Template Reference section, lines 244-505)
 change_surface: Template specifications, best practices
