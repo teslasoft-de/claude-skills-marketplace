@@ -21,9 +21,9 @@ negative_triggers:
   - PARA structure
   - dataview query
   - frontmatter schema reference
-version: 1.0.0
+version: 1.1.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-02-09
+last_updated: 2026-03-21
 ---
 
 # Vault Templates
@@ -51,7 +51,7 @@ All 12 Obsidian template specifications for the Teslasoft vault. Templates are i
 
 **Key Fields:**
 - `type: goal`
-- `status: active | planning | completed`
+- `status: planning | active | reviewing | completed | partial`
 - `horizon: YYYY-Qn` (auto-generated from current date)
 - `created: YYYY-MM-DD` (auto-generated)
 
@@ -154,7 +154,7 @@ All 12 Obsidian template specifications for the Teslasoft vault. Templates are i
 
 **Key Fields:**
 - `type: research`
-- `status: exploring | active | concluded`
+- `status: exploring | active | blocked | parked | concluded | integrated`
 - `created: YYYY-MM-DD` (auto-generated)
 
 **Sections:**
@@ -244,7 +244,7 @@ All 12 Obsidian template specifications for the Teslasoft vault. Templates are i
 - `policy_id:` (e.g., NDP-001, VOP-001)
 - `version:` (semver)
 - `status: active`
-- `enforcement: BLOCK | WARN | LOG`
+- `enforcement: BLOCK | WARN | ADVISORY`
 - `scope: []`
 - `created: YYYY-MM-DD` (auto-generated)
 
@@ -317,8 +317,8 @@ All 12 Obsidian template specifications for the Teslasoft vault. Templates are i
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.0.0
-last_updated: 2026-02-09
+version: 1.1.0
+last_updated: 2026-03-21
 source: Extracted from CLAUDE.md (Template Reference section, lines 244-505)
 change_surface: Template specifications, best practices
 extension_points: Add new template types
