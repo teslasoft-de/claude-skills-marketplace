@@ -38,7 +38,7 @@ negative_triggers:
   - use template
   - apply template
   - archive note
-version: 2.1.0
+version: 2.2.0
 author: Christian Kusmanow / Claude
 last_updated: 2026-03-20
 ---
@@ -84,6 +84,7 @@ Fields used across multiple PARA types. Every PARA note SHOULD have these unless
 | `status` | **Required** | string | Per-type values in Section 4 | All Dataview dashboards, FrontmatterManager, all lifecycle panels, inbox-integrate |
 | `created` | **Important** | string | `YYYY-MM-DD` | Templates, manual reference |
 | `tags` | Optional | array | `[]` | Dataview queries, rc-watcher SEMANTIC_FIELDS |
+| `domain` | Optional | string | Free-form (see below) | rc-watcher SEMANTIC_FIELDS, future validation library, domain-driven workflow routing |
 | `last_activity` | Auto-managed | string | `YYYY-MM-DD` | inbox-lifecycle.js, lifecycle panels, inbox-integrate |
 | `checkpoint_count` | Auto-managed | integer | `0` (incremented) | inbox-lifecycle.js |
 | `last_commit` | Auto-managed | string | Git commit hash | inbox-lifecycle.js |
@@ -93,6 +94,8 @@ Fields used across multiple PARA types. Every PARA note SHOULD have these unless
 - **Important** — Panels use it; should be present but consumers handle absence gracefully
 - **Optional** — Useful but not load-bearing
 - **Auto-managed** — Written by code; humans should not edit
+
+**`domain` field:** Cross-cutting Optional field applicable to any PARA type. Enables domain-specific CI-001 workflow routing and specialized execution tiers. Common values: `governance`, `operations`, `git`, `orchestration`, `infrastructure`, `quality`, `documentation`, `ux`, `ai`, `engineering`. The field is free-form — new domains can be added without schema changes. Indexed by rc-watcher SEMANTIC_FIELDS for semantic search.
 
 ---
 
@@ -366,11 +369,34 @@ status: active                     # active | completed
 
 # ── IMPORTANT ────────────────────────────────────────────
 created: YYYY-MM-DD
+phase_roles:                       # Per-phase role assignments (overrides defaults)
+  collect: investigator            # Who runs the COLLECT phase
+  analyze: planner                 # Who runs the ANALYZE phase
+  implement: developer             # Who runs the IMPLEMENT phase
+  verify: verification-collector   # Who runs the VERIFY phase
+  integrate: orchestrator          # Who runs the INTEGRATE phase
 ```
 
 **Location:** `00_Inbox/P{N}-{Name}/P{N}-Team.md`
 **Purpose:** Defines team composition and execution modes for a project's work items.
 **Referenced by:** Inbox work items via `assigned_team` frontmatter field.
+
+**`phase_roles` field:** Maps each CI-001 phase to the role responsible for executing it. When no `*.team.md` exists or `phase_roles` is absent, the following defaults apply:
+
+| Phase | Default Role |
+|-------|-------------|
+| `collect` | investigator |
+| `analyze` | planner |
+| `implement` | developer |
+| `verify` | verification-collector |
+| `integrate` | orchestrator |
+
+The team lookup chain resolves phase-role assignments in priority order:
+1. `*.spec.md` (most specific)
+2. Work item inbox item
+3. Parent inbox item
+4. Inbox Master (`P{N}-Master.md`)
+5. Project note (least specific)
 
 **Required content sections:**
 
@@ -880,7 +906,7 @@ vault-metadata is the **single source of truth** (SSOT) for all PARA frontmatter
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 2.1.0
+version: 2.2.0
 last_updated: 2026-03-20
 source: P56-W1 canonical schema definitions + P56-W4 gap resolution
 change_surface: Per-type schemas, consumer maps, auto-managed field ownership, file conventions
@@ -889,4 +915,5 @@ changelog:
   - "1.0.0: Initial extraction from CLAUDE.md"
   - "2.0.0: P56-W1 canonical PARA frontmatter definitions — 8 PARA types + 4 additional types, assigned_role + assigned_team fields, Team File spec, consumer field map, auto-managed field ownership, Dataview query patterns"
   - "2.1.0: P56-W4 gap resolution — session_date + branch (inbox session-notes variant), title + updated + domain + enforcement values (policy schema), context-packet + prompt type schemas, *.spec.md + *.team.md conventions, schema ownership model (Section 12), policy/context-packet/idea status values (Section 4)"
+  - "2.2.0: P56-W4 amendment — phase_roles schema for team files (default role matrix + lookup chain), domain elevated to cross-cutting Optional field (workflow routing, execution tiers)"
 ```
