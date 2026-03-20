@@ -1,6 +1,6 @@
 {
   "name": "idea",
-  "version": "3.0.0",
+  "version": "1.0.0",
   "description": "Complete IntelliJ IDEA integration for Claude agents. MCP server integration (mcp-tools), worker operations (changelist management, module sync, config backups), and orchestration workflows (maintenance cycles, project onboarding, vault structure sync).",
   "author": {
     "name": "Teslasoft",
