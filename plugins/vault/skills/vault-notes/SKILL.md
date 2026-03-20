@@ -24,9 +24,9 @@ negative_triggers:
   - dataview query
   - frontmatter schema
   - metadata values
-version: 1.0.0
+version: 1.1.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-02-09
+last_updated: 2026-03-20
 ---
 
 # Vault Notes
@@ -89,7 +89,7 @@ PARA-based note operations for the Teslasoft Obsidian vault. Covers folder struc
 ```yaml
 ---
 type: goal
-status: active | planning | completed
+status: planning | active | reviewing | completed | partial
 horizon: YYYY-Qn
 ---
 ```
@@ -155,7 +155,7 @@ resources: "[[Resource Name]]"
 **Frontmatter (optional):**
 ```yaml
 ---
-type: ressource
+type: resource
 repoPath: D:\Path\To\Repository
 ---
 ```
@@ -329,7 +329,7 @@ patreonURL: https://...
 3. Add optional frontmatter if has external repo:
    ```yaml
    ---
-   type: ressource
+   type: resource
    repoPath: D:\Path\To\Repository
    ---
    ```
@@ -365,11 +365,12 @@ patreonURL: https://...
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 1.0.0
-last_updated: 2026-02-09
+version: 1.1.0
+last_updated: 2026-03-20
 source: Extracted from CLAUDE.md (Core Principles, Folder Structure, Note Types, Working with Notes, Common Tasks)
 change_surface: Note type patterns, common tasks, folder structure
 extension_points: Add new note types, update common tasks
 changelog:
   - "1.0.0: Initial extraction from CLAUDE.md"
+  - "1.1.0: P56-W4 — fix type: ressource → resource (canonical English spelling); update Goal status values (add reviewing, partial)"
 ```

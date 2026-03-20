@@ -7,7 +7,8 @@ description: |
   Single source of truth for all metadata conventions — templates, panels, MCP tools, and Drone
   collectors validate against these definitions.
   Keywords: frontmatter, metadata, schema, PARA, canonical, status, type, horizon, Dataview,
-  query, repoPath, consumer map, auto-managed, lifecycle panel, FrontmatterManager, assigned_team
+  query, repoPath, consumer map, auto-managed, lifecycle panel, FrontmatterManager, assigned_team,
+  spec file, team file, context-packet, prompt, policy, enforcement, domain, session_date, branch
 triggers:
   - frontmatter schema
   - metadata values
@@ -25,13 +26,19 @@ triggers:
   - auto-managed fields
   - assigned_team
   - team file
+  - spec file
+  - context-packet
+  - prompt schema
+  - enforcement values
+  - domain field
+  - session_date
 negative_triggers:
   - create a note
   - PARA structure
   - use template
   - apply template
   - archive note
-version: 2.0.0
+version: 2.1.0
 author: Christian Kusmanow / Claude
 last_updated: 2026-03-20
 ---
@@ -115,6 +122,8 @@ tags: []
 policy_refs: []
 boot_tier: standalone              # Dashboard override (standalone | team | fleet)
 working_set: "P58,P59"            # Dashboard override — comma-separated project IDs
+session_date: "YYYY-MM-DD HH:mm"  # Session-notes variant only (see 2.1c)
+branch: project/P##-name          # Session-notes variant only (see 2.1c)
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
 last_activity: YYYY-MM-DD          # inbox-lifecycle.js
@@ -137,6 +146,18 @@ tags: [inbox]                       # Always includes 'inbox'
 ```
 
 Model A items have NO `type` field. The absence of `type: inbox` distinguishes Model A from Model B.
+
+### 2.1c Inbox (Session Notes — Model B variant)
+
+Session notes are Model B inbox items that record what happened in a work session. They use the full Model B schema plus two additional Optional fields:
+
+```yaml
+# ── Extends Model B (Section 2.1) ──────────────────────
+session_date: "2026-03-20 14:30"   # Session timestamp (YYYY-MM-DD HH:mm)
+branch: project/P58-w14            # Git branch for this session's work
+```
+
+**Distinction from Model A:** Session notes always have `type: inbox` (Model B). Model A GTD captures use `captured`/`processed` fields and have NO `type` field. The session-notes-rubric Gate 1.2 validates `type: inbox` — this applies to session notes (Model B), not to Model A GTD captures.
 
 ### 2.2 Goal
 
@@ -375,6 +396,96 @@ tags: []
 
 **Location:** `00_Inbox/`
 
+#### Policy
+
+```yaml
+# ── REQUIRED ─────────────────────────────────────────────
+type: policy
+policy_id: SKL-001                 # Format: [A-Z]{2,}-\d{3}
+version: "1.0"                     # Policy version (string)
+status: active                     # active | deprecated | draft
+enforcement: BLOCK                 # BLOCK | WARN | ADVISORY
+
+# ── IMPORTANT ────────────────────────────────────────────
+title: "Skill Reference Integrity" # Human-readable policy title
+created: YYYY-MM-DD
+
+# ── OPTIONAL ─────────────────────────────────────────────
+scope: [agents]                    # Array of scope identifiers
+applies_to: [all-roles]            # Array of target roles/systems
+domain: quality                    # governance | operations | git | orchestration | infrastructure | quality | documentation
+updated: YYYY-MM-DD               # Last update date (use `updated`, not `last_updated`)
+tags: []
+```
+
+**Location:** `coordination/policies/`
+**Enforcement values:**
+- `BLOCK` — Violation prevents the action from completing (hard gate)
+- `WARN` — Violation emits a warning but action proceeds (soft gate)
+- `ADVISORY` — Guidance only, no enforcement mechanism
+
+#### Archive
+
+```yaml
+# ── REQUIRED ─────────────────────────────────────────────
+type: archive
+originalType: project              # The original PARA type before archival
+
+# ── IMPORTANT ────────────────────────────────────────────
+archivedDate: YYYY-MM-DD           # When the item was archived
+originalLocation: 20_Projects/     # Original folder path
+
+# ── OPTIONAL ─────────────────────────────────────────────
+tags: [archived]
+```
+
+**Location:** `90_Archive/` (mirrored subfolder structure)
+
+#### Context Packet
+
+```yaml
+# ── REQUIRED ─────────────────────────────────────────────
+type: context-packet
+work_item_id: P25-W15-DRONE-API-WIRING   # Matches inbox item slug
+status: pending                    # pending | active | completed
+
+# ── IMPORTANT ────────────────────────────────────────────
+inbox_ref: 00_Inbox/P25-Harness-Telemetry/p25-w15.md  # Path to source inbox item
+worktree_path: .worktrees/p25-w15/ # Worktree directory
+branch: work/p25-w15              # Git branch
+role: developer                    # Assigned role
+created: YYYY-MM-DDTHH:mm:ss.sssZ # ISO 8601 timestamp
+
+# ── OPTIONAL ─────────────────────────────────────────────
+autonomy_level: 1                  # 0 | 1 | 2
+session_id: S###                   # Session that consumed this packet
+```
+
+**Location:** `coordination/context-packets/`
+**Purpose:** Provides pre-loaded context for worktree-dispatched agents. Generated by `context_packet_generate` MCP tool.
+
+#### Prompt
+
+```yaml
+# ── REQUIRED ─────────────────────────────────────────────
+purpose: recovery                  # Category: recovery | generation | analysis | triage
+description: |
+  Brief description of what this prompt accomplishes.
+
+# ── IMPORTANT ────────────────────────────────────────────
+agent: orchestrator                # Target agent role
+created: YYYY-MM-DD
+
+# ── OPTIONAL ─────────────────────────────────────────────
+skills: [/skill-name]              # Skills the prompt requires
+tools: [tool-name]                 # Tools the prompt uses
+review: |                          # Review instructions
+  Optional review guidance.
+```
+
+**Location:** `00_Inbox/.prompts/`, `00_Inbox/s{N}/`, `.prompts/`
+**Purpose:** Reusable agent prompt templates. Template: `.obsidian/templates/Prompt.md`
+
 ---
 
 ## 3. Type Values
@@ -395,6 +506,8 @@ tags: []
 | `idea` | `00_Inbox/` |
 | `archive` | `90_Archive/` |
 | `policy` | `coordination/policies/` |
+| `context-packet` | `coordination/context-packets/` |
+| `prompt` | `00_Inbox/.prompts/`, `.prompts/`, `00_Inbox/s{N}/` |
 
 ---
 
@@ -448,6 +561,21 @@ tags: []
 - `accepted` — Decision made
 - `deprecated` — No longer valid
 - `superseded` — Replaced by another ADR
+
+### Policy
+- `draft` — Under development
+- `active` — Currently enforced
+- `deprecated` — No longer enforced
+
+### Context Packet
+- `pending` — Generated but not yet consumed
+- `active` — Being used by an agent session
+- `completed` — Session finished
+
+### Idea
+- `active` — Under consideration
+- `processed` — Triaged and acted upon
+- `archived` — No longer relevant
 
 ---
 
@@ -657,11 +785,94 @@ Always check `vault-notes` Common Tasks for safe modification workflows.
 
 ---
 
+## 11. File Conventions
+
+### 11.1 Spec Files (`*.spec.md`)
+
+**Purpose:** Formalized project specifications that define scope, phases, quality gates, and acceptance criteria. Specs are the contract between planning and execution.
+
+**Naming:** `P##-ProjectName.spec.md` (e.g., `P56-Vault-Frontmatter-Maintenance.spec.md`)
+
+**Location:** `20_Projects/`
+
+**When to create:**
+- At project inception or when scope is formally defined
+- When a project has multiple phases requiring explicit acceptance criteria
+- When multiple agents/roles will execute against a shared specification
+
+**Frontmatter:**
+
+```yaml
+---
+type: spec
+status: active                     # active | completed | superseded
+project: P56-Vault-Frontmatter-Maintenance
+created: YYYY-MM-DD
+tags: []
+---
+```
+
+**Required sections:** Objective, Scope, Phases (with quality gates), Acceptance Criteria
+
+### 11.2 Team Files (`*.team.md`)
+
+**Purpose:** Define team composition and execution modes for a project's work items. Replaces the older `P{id}-Team.md` naming convention — team files can be attached to ANY PARA file, not just projects.
+
+**Naming:** `P##-Team.md` (project-scoped) or `{ParentName}-Team.md` (general)
+
+**Location:** `00_Inbox/P{N}-{Name}/` (project-scoped) or alongside the parent PARA file
+
+**When to create:**
+- When a project requires multi-agent execution
+- When different CI-001 phases need different team configurations
+- When work items within a project use different execution modes
+
+**Frontmatter:**
+
+```yaml
+---
+type: project-team
+project: P##-ProjectName
+status: active                     # active | completed
+created: YYYY-MM-DD
+---
+```
+
+**Required sections:**
+1. **Team Roster** — Agent roles with model tier and responsibilities per phase
+2. **Phase-Team Mapping** — Which team mode (solo, pair, fleet) applies to each CI-001 phase
+3. **Work Item Type Routing** — Rules for assigning work item types to agents/teams
+4. **Execution Widgets** — DataviewJS and/or Service-Monitor code blocks (optional)
+
+**Referenced by:** Inbox work items via `assigned_team: "[[P##-Team]]"` frontmatter field
+
+---
+
+## 12. Schema Ownership & Consumer Handoff
+
+vault-metadata is the **single source of truth** (SSOT) for all PARA frontmatter schemas. Other skills and tools are **consumers** that reference vault-metadata, not co-owners.
+
+**Ownership boundaries:**
+
+| Concern | Owner | Consumers |
+|---------|-------|-----------|
+| Field definitions (names, types, valid values) | vault-metadata | All |
+| Document generation methodology | doc-specialist | — |
+| Template sections and Templater syntax | vault-templates | — |
+| Note operations (create, archive, link) | vault-notes | — |
+| Code-level field parsing | FrontmatterManager, para-configs.ts | — |
+| Semantic indexing fields | rc-watcher SEMANTIC_FIELDS | — |
+
+**Consumer contract:** When consumers (doc-specialist rubrics, vault-notes, vault-templates) reference frontmatter fields, they should point to vault-metadata as the authority rather than hardcoding field definitions inline. If a consumer needs fields not in vault-metadata, the field should be added to vault-metadata first.
+
+---
+
 ## Cross-References
 
 - **Note types and operations**: Invoke `vault-notes` for PARA structure and common tasks
 - **Template specifications**: Invoke `vault-templates` for full template key fields and sections
 - **Process inbox prompt**: `00_Inbox/.prompts/process-inbox.prompt.md`
+- **Doc-specialist rubrics**: `.claude/roles/doc-specialist/rubrics/` — validate against vault-metadata schemas
 
 ---
 
@@ -669,12 +880,13 @@ Always check `vault-notes` Common Tasks for safe modification workflows.
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 2.0.0
+version: 2.1.0
 last_updated: 2026-03-20
-source: P56-W1 canonical schema definitions
-change_surface: Per-type schemas, consumer maps, auto-managed field ownership
-extension_points: New PARA types (add to Section 2), new consumers (add to Section 7)
+source: P56-W1 canonical schema definitions + P56-W4 gap resolution
+change_surface: Per-type schemas, consumer maps, auto-managed field ownership, file conventions
+extension_points: New PARA types (add to Section 2), new consumers (add to Section 7), new conventions (add to Section 11)
 changelog:
   - "1.0.0: Initial extraction from CLAUDE.md"
   - "2.0.0: P56-W1 canonical PARA frontmatter definitions — 8 PARA types + 4 additional types, assigned_role + assigned_team fields, Team File spec, consumer field map, auto-managed field ownership, Dataview query patterns"
+  - "2.1.0: P56-W4 gap resolution — session_date + branch (inbox session-notes variant), title + updated + domain + enforcement values (policy schema), context-packet + prompt type schemas, *.spec.md + *.team.md conventions, schema ownership model (Section 12), policy/context-packet/idea status values (Section 4)"
 ```
