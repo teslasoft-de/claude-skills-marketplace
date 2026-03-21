@@ -1,8 +1,15 @@
 {
   "name": "@teslasoft/claude-skills-marketplace",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Professional skills for Claude Code: UX design, authentication patterns, collaboration workflows, and developer tools",
+  "bin": {
+    "plugin-version": "plugins/skill-design/scripts/plugin-version.js"
+  },
+  "scripts": {
+    "plugin:version": "node plugins/skill-design/scripts/plugin-version.js",
+    "plugin:version:test": "node --test plugins/skill-design/scripts/plugin-version.test.js"
+  },
   "author": {
     "name": "Teslasoft",
     "email": "contact@teslasoft.de"

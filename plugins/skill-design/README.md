@@ -73,6 +73,28 @@ Invoke the skill using any of these triggers:
 | `skill-design` | Meta-skill for designing new agent skills |
 | `heuristic-template` | Setup iterative document generation under rubric-based evaluation |
 
+## Scripts
+
+Plugin version management tools for keeping SKILL.md and plugin.json versions in sync.
+
+| Command | Description |
+|---------|-------------|
+| `/plugin-version status` | Show version table for all plugins across all marketplaces |
+| `/plugin-version sync [--plugin <glob>] [--no-unify]` | Sync plugin.json to SKILL.md version. Unifies all skills in a plugin by default |
+| `/plugin-version check` | Check for version drift (exit 1 if drift found, JSON output for CI) |
+| `/plugin-version patch\|minor\|major [--plugin <glob>] [--no-unify]` | Bump plugin versions atomically |
+
+**Options:**
+- `--plugin <glob>` — Filter to specific plugins (e.g., `--plugin fleet-hub`, `--plugin "dashboard-*"`)
+- `--no-unify` — Only update plugin.json + primary SKILL.md (skip secondary skills)
+
+**Examples:**
+```bash
+/plugin-version minor --plugin fleet-hub          # bump fleet-hub + unify all skills
+/plugin-version sync --plugin vault               # sync + unify all vault skills
+/plugin-version patch --plugin fleet-* --plugin cowork  # multiple filters
+```
+
 ## References
 
 The plugin includes comprehensive reference documentation:

@@ -39,7 +39,7 @@ Then install individual plugins:
 |--------|-------------|
 | **collab** | Git branch collaboration state management for multi-session work |
 | **context-budget** | Context window management with progressive disclosure |
-| **skill-design** | 10-step Skill Design Loop (SDL) for creating agent skills |
+| **skill-design** | 10-step Skill Design Loop (SDL) + plugin version management (`/plugin-version`) |
 
 ### Developer Tools
 
@@ -47,6 +47,28 @@ Then install individual plugins:
 |--------|-------------|
 | **repomix** | Pack codebases into AI-friendly bundles for context loading |
 | **idea** | JetBrains IDE integration via MCP server |
+
+### Knowledge Management
+
+| Plugin | Description |
+|--------|-------------|
+| **vault** | PARA-based vault operations: frontmatter schemas (`vault-metadata`), note types (`vault-notes`), templates (`vault-templates`), boot procedures (`vault-boot`) |
+| **jarvis** | Activity sensor integration: status, alerts, health checks, collection triggers |
+
+## Scripts
+
+The marketplace includes shared tooling available via pnpm:
+
+| Script | Description |
+|--------|-------------|
+| `pnpm plugin:version status` | Show version table for all plugins across all marketplaces |
+| `pnpm plugin:version sync [--plugin <glob>]` | Sync plugin.json to SKILL.md version, unify all skills |
+| `pnpm plugin:version check` | Check for version drift (CI mode, exit 1 on drift) |
+| `pnpm plugin:version patch\|minor\|major [--plugin <glob>]` | Bump plugin versions atomically |
+
+Options: `--plugin <glob>` (filter), `--no-unify` (skip secondary skills), `--root <path>` (explicit project root).
+
+Auto-detects project root from CWD, `CLAUDE_PROJECT_DIR`, or directory traversal. Discovers marketplaces from `.claude/settings.json` or by scanning `.claude/plugins/marketplaces/`.
 
 ## Plugin Structure
 
@@ -60,6 +82,8 @@ plugin-name/
 │   └── skill-name/
 │       ├── SKILL.md     # Main skill definition
 │       └── references/  # Deep content (progressive disclosure)
+├── commands/             # CLI commands (optional)
+├── scripts/              # Shared tooling (optional)
 └── README.md
 ```
 

@@ -1,7 +1,7 @@
 {
   "name": "skill-design",
-  "version": "1.3.0",
-  "description": "Design new agent skills using the 10-step Skill Design Loop (SDL). Use when creating reusable, portable agent capabilities with progressive disclosure, VOI-driven uncertainty management, and security hardening.",
+  "version": "1.4.0",
+  "description": "Design new agent skills using the 10-step Skill Design Loop (SDL). Includes plugin version management tooling (sync, bump, check, status) for all Claude Code marketplace plugins.",
   "author": {
     "name": "Teslasoft",
     "email": "contact@teslasoft.de"
@@ -14,11 +14,8 @@
     "skill-development",
     "progressive-disclosure",
     "voi",
-    "uncertainty-management",
-    "security-hardening",
-    "reusable-skills",
-    "portable-skills",
-    "skill-design-loop",
+    "plugin-version",
+    "version-sync",
     "sdl"
   ]
 }
