@@ -1,22 +1,12 @@
 {
+  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": ".",
-    "composite": true,
-    "strict": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "target": "esnext",
-    "lib": [
-      "esnext",
-      "dom"
-    ],
     "types": [
-      "node"
+      "node",
+      "bun-types"
     ]
   },
   "include": [
-    "plugins/**/*"
+    "plugins/**/*.test.ts"
   ]
 }

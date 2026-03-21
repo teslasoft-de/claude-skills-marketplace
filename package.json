@@ -1,24 +1,8 @@
 {
   "name": "@teslasoft/claude-skills-marketplace",
   "version": "1.1.0",
-  "private": true,
   "description": "Professional skills for Claude Code: UX design, authentication patterns, collaboration workflows, and developer tools",
-  "bin": {
-    "plugin-version": "plugins/skill-design/scripts/plugin-version.js"
-  },
-  "scripts": {
-    "plugin:version": "node plugins/skill-design/scripts/plugin-version.js",
-    "plugin:version:test": "node --test plugins/skill-design/scripts/plugin-version.test.js"
-  },
-  "author": {
-    "name": "Teslasoft",
-    "email": "contact@teslasoft.de"
-  },
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://gitlab.com/teslasoft-de/ai/claude-skills-marketplace"
-  },
   "keywords": [
     "claude-code",
     "plugins",
@@ -26,5 +10,34 @@
     "skills",
     "ux",
     "developer-tools"
-  ]
+  ],
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.com/teslasoft-de/ai/claude-skills-marketplace"
+  },
+  "bugs": {
+    "url": "https://gitlab.com/teslasoft-de/ai/claude-skills-marketplace/-/issues"
+  },
+  "type": "module",
+  "main": "main.js",
+  "bin": {
+    "plugin-version": "plugins/skill-design/scripts/plugin-version.js"
+  },
+  "scripts": {
+    "plugin:version": "node plugins/skill-design/scripts/plugin-version.js",
+    "plugin:version:test": "node --test plugins/skill-design/scripts/plugin-version.test.js"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.15",
+    "bun-types": "^1.3.11",
+    "obsidian": "^1.12.3",
+    "typescript": "^5.9.3"
+  }
 }
