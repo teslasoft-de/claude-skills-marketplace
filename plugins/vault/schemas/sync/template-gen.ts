@@ -29,7 +29,7 @@ const TEMPLATE_TO_TYPE: Record<string, string> = {
   Goals: "goal",
   Projects: "project",
   Areas: "area",
-  Ressources: "resource",  // Historical: file is named Ressources.md
+  Resources: "resource",  // Historical: file is named Resources.md
   Collab: "collaboration",
   Science: "research",
   Skills: "skill",
@@ -45,22 +45,24 @@ const TEMPLATE_TO_TYPE: Record<string, string> = {
  * For fields with defaults or enums, returns the first canonical value.
  */
 function getDefaultValue(fieldSchema: z.ZodTypeAny, fieldName: string): string {
-  const typeName = fieldSchema._def.typeName as string;
+  const typeName = (fieldSchema as { type?: string }).type ?? "";
+  const def = (fieldSchema as unknown as { def?: Record<string, unknown> }).def ?? {};
 
   // Unwrap optional/nullable
-  if (typeName === "ZodOptional" || typeName === "ZodNullable") {
-    return getDefaultValue(fieldSchema._def.innerType as z.ZodTypeAny, fieldName);
+  if (typeName === "optional" || typeName === "nullable") {
+    return getDefaultValue(def.innerType as z.ZodTypeAny, fieldName);
   }
 
-  // Enum: use first option as default
-  if (typeName === "ZodEnum") {
-    const options = fieldSchema._def.values as string[];
-    return options[0] ?? "";
+  // Enum: use first entry as default
+  if (typeName === "enum") {
+    const entries = def.entries as Record<string, string> | undefined;
+    return entries ? (Object.values(entries)[0] ?? "") : "";
   }
 
-  // Literal: use the literal value
-  if (typeName === "ZodLiteral") {
-    return String(fieldSchema._def.value);
+  // Literal: use the first value
+  if (typeName === "literal") {
+    const values = def.values as unknown[] | undefined;
+    return values ? String(values[0]) : "";
   }
 
   // Date fields: use Templater date expression
@@ -75,16 +77,16 @@ function getDefaultValue(fieldSchema: z.ZodTypeAny, fieldName: string): string {
   }
 
   // String fields: empty placeholder
-  if (typeName === "ZodString") return "";
+  if (typeName === "string") return "";
 
   // Number fields: 0
-  if (typeName === "ZodNumber") return "0";
+  if (typeName === "number") return "0";
 
   // Boolean: false
-  if (typeName === "ZodBoolean") return "false";
+  if (typeName === "boolean") return "false";
 
   // Array: empty YAML list
-  if (typeName === "ZodArray") return "[]";
+  if (typeName === "array") return "[]";
 
   return "";
 }
@@ -95,8 +97,8 @@ function getDefaultValue(fieldSchema: z.ZodTypeAny, fieldName: string): string {
  * Detect if a Zod field is required (not wrapped in ZodOptional/ZodNullable).
  */
 function isRequired(fieldSchema: z.ZodTypeAny): boolean {
-  const typeName = fieldSchema._def.typeName as string;
-  return typeName !== "ZodOptional" && typeName !== "ZodNullable";
+  const typeName = (fieldSchema as { type?: string }).type ?? "";
+  return typeName !== "optional" && typeName !== "nullable";
 }
 
 /**
@@ -125,10 +127,10 @@ export function generateTemplateFrontmatter(
   schema: z.ZodTypeAny,
   typeName: string
 ): string {
-  const shape =
-    typeof (schema as { _def?: { shape?: () => Record<string, z.ZodTypeAny> } })._def?.shape === "function"
-      ? (schema as { _def: { shape: () => Record<string, z.ZodTypeAny> } })._def.shape()
-      : null;
+  const schemaDef = (schema as { def?: { shape?: Record<string, z.ZodTypeAny> } }).def;
+  const shape = schemaDef?.shape && typeof schemaDef.shape === "object"
+    ? schemaDef.shape as Record<string, z.ZodTypeAny>
+    : null;
 
   if (!shape) {
     // Non-object schema — emit minimal frontmatter

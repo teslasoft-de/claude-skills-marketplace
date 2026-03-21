@@ -24,32 +24,31 @@ import { SCHEMA_REGISTRY } from "../index.js";
  * Obsidian supports: text, number, checkbox, date, datetime, tags, aliases, multitext
  */
 function mapZodToObsidian(fieldSchema: z.ZodTypeAny): string {
-  const typeName = fieldSchema._def.typeName as string;
+  const typeName = (fieldSchema as { type?: string }).type ?? "";
+  const def = (fieldSchema as unknown as { def?: Record<string, unknown> }).def ?? {};
 
   switch (typeName) {
-    case "ZodString":
+    case "string":
       return "text";
-    case "ZodNumber":
+    case "number":
       return "number";
-    case "ZodBoolean":
+    case "boolean":
       return "checkbox";
-    case "ZodArray":
+    case "array":
       return "multitext";
-    case "ZodEnum":
-    case "ZodLiteral":
-    case "ZodNativeEnum":
+    case "enum":
+    case "literal":
       return "text"; // Obsidian has no enum widget — text is the fallback
-    case "ZodOptional":
-    case "ZodNullable":
+    case "optional":
+    case "nullable":
       // Unwrap and recurse into the inner type
-      return mapZodToObsidian(fieldSchema._def.innerType as z.ZodTypeAny);
-    case "ZodUnion":
-    case "ZodDiscriminatedUnion":
+      return mapZodToObsidian(def.innerType as z.ZodTypeAny);
+    case "union":
       // Return the mapped type of the first option
       return mapZodToObsidian(
-        (fieldSchema._def.options as z.ZodTypeAny[])[0]
+        (def.options as z.ZodTypeAny[])[0]
       );
-    case "ZodObject":
+    case "object":
       return "text"; // Nested objects serialized as text
     default:
       return "text";
@@ -103,11 +102,11 @@ export function generateTypesJson(
 
   // 2. Walk all schema shapes and add PARA fields
   for (const [_typeName, schema] of Object.entries(registry)) {
-    // ZodObject schemas have _def.shape() — skip non-object schemas
-    const shape =
-      typeof (schema as { _def?: { shape?: () => Record<string, z.ZodTypeAny> } })._def?.shape === "function"
-        ? (schema as { _def: { shape: () => Record<string, z.ZodTypeAny> } })._def.shape()
-        : null;
+    // ZodObject schemas have def.shape — skip non-object schemas
+    const schemaDef = (schema as { def?: { shape?: Record<string, z.ZodTypeAny> } }).def;
+    const shape = schemaDef?.shape && typeof schemaDef.shape === "object"
+      ? schemaDef.shape as Record<string, z.ZodTypeAny>
+      : null;
 
     if (!shape) continue;
 

@@ -21,7 +21,7 @@ const TEMPLATE_TO_TYPE: Record<string, string> = {
   Goals: "goal",
   Projects: "project",
   Areas: "area",
-  Ressources: "resource",
+  Resources: "resource",
   Collab: "collaboration",
   Science: "research",
   Skills: "skill",
@@ -91,18 +91,18 @@ const AUTO_MANAGED_FIELDS = new Set([
 ]);
 
 function isRequired(fieldSchema: z.ZodTypeAny): boolean {
-  const typeName = fieldSchema._def.typeName as string;
-  return typeName !== "ZodOptional" && typeName !== "ZodNullable";
+  const typeName = (fieldSchema as { type?: string }).type ?? "";
+  return typeName !== "optional" && typeName !== "nullable";
 }
 
 /**
  * Extract the set of required fields from a Zod object schema shape.
  */
 function getRequiredFields(schema: z.ZodTypeAny): Set<string> {
-  const shape =
-    typeof (schema as { _def?: { shape?: () => Record<string, z.ZodTypeAny> } })._def?.shape === "function"
-      ? (schema as { _def: { shape: () => Record<string, z.ZodTypeAny> } })._def.shape()
-      : null;
+  const schemaDef = (schema as { def?: { shape?: Record<string, z.ZodTypeAny> } }).def;
+  const shape = schemaDef?.shape && typeof schemaDef.shape === "object"
+    ? schemaDef.shape as Record<string, z.ZodTypeAny>
+    : null;
 
   if (!shape) return new Set();
 
@@ -119,10 +119,10 @@ function getRequiredFields(schema: z.ZodTypeAny): Set<string> {
  * Extract all known fields from a Zod object schema shape (required + optional).
  */
 function getAllSchemaFields(schema: z.ZodTypeAny): Set<string> {
-  const shape =
-    typeof (schema as { _def?: { shape?: () => Record<string, z.ZodTypeAny> } })._def?.shape === "function"
-      ? (schema as { _def: { shape: () => Record<string, z.ZodTypeAny> } })._def.shape()
-      : null;
+  const schemaDef = (schema as { def?: { shape?: Record<string, z.ZodTypeAny> } }).def;
+  const shape = schemaDef?.shape && typeof schemaDef.shape === "object"
+    ? schemaDef.shape as Record<string, z.ZodTypeAny>
+    : null;
 
   if (!shape) return new Set();
   return new Set(Object.keys(shape));
