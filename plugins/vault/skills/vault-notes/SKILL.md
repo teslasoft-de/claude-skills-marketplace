@@ -381,6 +381,6 @@ change_surface: Note type patterns, common tasks, folder structure
 extension_points: Add new note types, update common tasks
 changelog:
   - "1.0.0: Initial extraction from CLAUDE.md"
-  - "1.1.0: P56-W4 — fix type: ressource → resource (canonical English spelling); update Goal status values (add reviewing, partial)"
+  - "1.1.0: P56-W4 — fix type: resource → resource (canonical English spelling); update Goal status values (add reviewing, partial)"
   - "1.2.0: P56-W5 — add Science frontmatter block with 6 canonical status values"
 ```

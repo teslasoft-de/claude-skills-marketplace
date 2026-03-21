@@ -106,7 +106,7 @@ All 12 Obsidian template specifications for the Teslasoft vault. Templates are i
 
 **Usage:** Define ongoing areas of responsibility, link to projects/resources
 
-### 4. Ressources.md
+### 4. Resources.md
 **Purpose:** Reference materials, tools, frameworks
 
 **Key Fields:**

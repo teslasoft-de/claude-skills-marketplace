@@ -32,12 +32,12 @@
     "plugin:version:test": "node --test plugins/skill-design/scripts/plugin-version.test.js"
   },
   "dependencies": {
-    "zod": "^4.3.6"
+    "zod": "latest"
   },
   "devDependencies": {
     "@types/node": "^22.19.15",
-    "bun-types": "^1.3.11",
-    "obsidian": "^1.12.3",
+    "bun-types": "latest",
+    "obsidian": "latest",
     "typescript": "^5.9.3"
   }
 }
