@@ -38,9 +38,9 @@ negative_triggers:
   - use template
   - apply template
   - archive note
-version: 2.2.0
+version: 3.0.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-03-20
+last_updated: 2026-03-21
 ---
 
 # Vault Metadata — Canonical Frontmatter Schema Reference
@@ -906,7 +906,7 @@ vault-metadata is the **single source of truth** (SSOT) for all PARA frontmatter
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 2.2.0
+version: 3.0.0
 last_updated: 2026-03-20
 source: P56-W1 canonical schema definitions + P56-W4 gap resolution
 change_surface: Per-type schemas, consumer maps, auto-managed field ownership, file conventions
