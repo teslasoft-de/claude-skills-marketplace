@@ -48,8 +48,8 @@ export type { ProjectTeam } from "./types/project-team.js";
 export { IdeaSchema } from "./types/idea.js";
 export type { Idea } from "./types/idea.js";
 
-export { PolicySchema } from "./types/policy.js";
-export type { Policy } from "./types/policy.js";
+export { PolicySchema, MetricItemSchema, SeverityLevelsSchema } from "./types/policy.js";
+export type { Policy, MetricItem, SeverityLevels } from "./types/policy.js";
 
 export { ArchiveSchema } from "./types/archive.js";
 export type { Archive } from "./types/archive.js";
@@ -82,7 +82,7 @@ import { AdrSchema } from "./types/adr.js";
 import { ProjectMasterSchema } from "./types/project-master.js";
 import { ProjectTeamSchema } from "./types/project-team.js";
 import { IdeaSchema } from "./types/idea.js";
-import { PolicySchema } from "./types/policy.js";
+import { PolicySchema, MetricItemSchema, SeverityLevelsSchema } from "./types/policy.js";
 import { ArchiveSchema } from "./types/archive.js";
 import { ContextPacketSchema } from "./types/context-packet.js";
 import { PromptSchema } from "./types/prompt.js";
