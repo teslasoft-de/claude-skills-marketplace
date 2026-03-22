@@ -64,6 +64,10 @@ export type { Prompt } from "./types/prompt.js";
 export { DOMAIN_REGISTRY, getDomainConfig } from "./domain/index.js";
 export type { DomainWorkflowConfig } from "./domain/workflow.js";
 
+// ── Health threshold config ──────────────────────────────────────────────────
+export { HealthThresholdsSchema, DEFAULT_HEALTH_THRESHOLDS } from "./health/thresholds.js";
+export type { HealthThresholds } from "./health/thresholds.js";
+
 // ── Schema Registry ─────────────────────────────────────────────────────────
 
 import { InboxModelBSchema, InboxModelASchema } from "./types/inbox.js";
