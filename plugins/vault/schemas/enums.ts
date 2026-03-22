@@ -43,7 +43,7 @@ export type Phase = z.infer<typeof PhaseEnum>;
 
 // ── Enforcement levels ──────────────────────────────────────────────────────
 
-export const EnforcementEnum = z.enum(["BLOCK", "WARN", "ADVISORY"]);
+export const EnforcementEnum = z.enum(["BLOCK", "WARN", "ASK", "ADVISORY"]);
 
 export type Enforcement = z.infer<typeof EnforcementEnum>;
 
