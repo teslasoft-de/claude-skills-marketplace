@@ -19,8 +19,8 @@ $changelists = @{
         ".claude/plugins/marketplaces/compass-skills"
         ".claude/skills/release-cycle-v2"
         "00_Dashboard/Vault-Agenda-Progress.md"
-        "coordination/policies/ARCHITECTURE-VISION.md"
-        "coordination/policies/AUTONOMY-POLICY.md"
+        "coordination/policies/_meta/architecture-vision.md"
+        "coordination/policies/AP-001-autonomy.md"
         "coordination/state.jsonl"
     )
 

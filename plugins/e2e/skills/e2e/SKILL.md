@@ -435,7 +435,7 @@ When invoked with "dashboard" argument:
 
 ## Related Resources
 
-- [[E2E Testing Dashboard]] - Dashboard visualization patterns
+- [[E2E Testing Dashboard]] – Dashboard visualization patterns
 
 ---
 

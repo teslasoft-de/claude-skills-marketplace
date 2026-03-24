@@ -289,7 +289,7 @@ created: YYYY-MM-DD
 
 ### Archive a Note
 
-**CRITICAL**: Always read `90_Archive/.prompts/archive-note.prompt.md` before archiving. Also follow `coordination/policies/NO-DELETE-POLICY.md` for decision matrix.
+**CRITICAL**: Always read `90_Archive/.prompts/archive-note.prompt.md` before archiving. Also follow `coordination/policies/NDP-001-no-delete.md` for decision matrix.
 
 1. **Evaluate** using the Archive Decision Matrix:
    - ALWAYS ARCHIVE: Completed projects/goals, historical decisions
@@ -300,7 +300,7 @@ created: YYYY-MM-DD
 2. **If archiving**, create file in `90_Archive/` with:
    - Subdirectory by type: `90_Archive/20_Projects/`, `90_Archive/00_Inbox/`, etc.
    - Or date-based: `90_Archive/inbox-YYYY-MM/`
-   - Naming: `[Title] [ARCHIVED].md`
+   - Naming: Keep original filename (folder signals archive status)
 
 3. **Add archive frontmatter**:
    ```yaml

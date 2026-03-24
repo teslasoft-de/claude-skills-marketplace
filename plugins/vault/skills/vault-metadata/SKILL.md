@@ -8,7 +8,8 @@ description: |
   collectors validate against these definitions.
   Keywords: frontmatter, metadata, schema, PARA, canonical, status, type, horizon, Dataview,
   query, repoPath, consumer map, auto-managed, lifecycle panel, FrontmatterManager, assigned_team,
-  spec file, team file, context-packet, prompt, policy, enforcement, domain, session_date, branch
+  spec file, team file, context-packet, prompt, policy, enforcement, domain, session_date, branch,
+  policy_refs, design
 triggers:
   - frontmatter schema
   - metadata values
@@ -32,15 +33,17 @@ triggers:
   - enforcement values
   - domain field
   - session_date
+  - policy_refs
+  - design schema
 negative_triggers:
   - create a note
   - PARA structure
   - use template
   - apply template
   - archive note
-version: 3.0.0
+version: 3.1.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-03-21
+last_updated: 2026-03-24
 ---
 
 # Vault Metadata — Canonical Frontmatter Schema Reference
@@ -205,6 +208,7 @@ repoPath: path/to/repo             # External code location (Windows absolute pa
 tags: []
 priority: important                # urgent-important | important | urgent | normal
 title: "Human-readable title"
+policy_refs: []                    # Array of policy IDs (e.g., [HAW-001, CI-001])
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
 last_activity: YYYY-MM-DD          # Updated by panel/agent
@@ -405,6 +409,26 @@ The team lookup chain resolves phase-role assignments in priority order:
 3. **Work Item Type Routing** — Rules for assigning work item types to agents/teams
 4. **Execution Widgets** — DataviewJS and/or Service-Monitor code blocks showing active executions, completions, and gate counts
 
+#### Design
+
+```yaml
+# ── REQUIRED ─────────────────────────────────────────────
+type: design
+status: draft                      # draft | approved | complete
+
+# ── IMPORTANT ────────────────────────────────────────────
+project: P##                       # Related project ID or wikilink
+created: YYYY-MM-DD
+
+# ── OPTIONAL ─────────────────────────────────────────────
+session: S###                      # Session that produced this design
+author: role-name                  # Author role
+tags: []
+policy_refs: []                    # Array of policy IDs (e.g., [HAW-001, CI-001])
+```
+
+**Location:** `00_Inbox/P{N}-{Name}/`, `coordination/designs/`, `docs/plans/`
+
 #### Idea
 
 ```yaml
@@ -529,6 +553,7 @@ review: |                          # Review instructions
 | `inbox` | `00_Inbox/` |
 | `project-master` | `00_Inbox/P{N}-{Name}/` |
 | `project-team` | `00_Inbox/P{N}-{Name}/` |
+| `design` | `00_Inbox/P{N}-{Name}/`, `coordination/designs/`, `docs/plans/` |
 | `idea` | `00_Inbox/` |
 | `archive` | `90_Archive/` |
 | `policy` | `coordination/policies/` |
@@ -597,6 +622,11 @@ review: |                          # Review instructions
 - `pending` — Generated but not yet consumed
 - `active` — Being used by an agent session
 - `completed` — Session finished
+
+### Design
+- `draft` — Under development
+- `approved` — Design accepted for implementation
+- `complete` — Design finalized
 
 ### Idea
 - `active` — Under consideration
@@ -906,8 +936,8 @@ vault-metadata is the **single source of truth** (SSOT) for all PARA frontmatter
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 3.0.0
-last_updated: 2026-03-20
+version: 3.1.0
+last_updated: 2026-03-24
 source: P56-W1 canonical schema definitions + P56-W4 gap resolution
 change_surface: Per-type schemas, consumer maps, auto-managed field ownership, file conventions
 extension_points: New PARA types (add to Section 2), new consumers (add to Section 7), new conventions (add to Section 11)
@@ -916,4 +946,5 @@ changelog:
   - "2.0.0: P56-W1 canonical PARA frontmatter definitions — 8 PARA types + 4 additional types, assigned_role + assigned_team fields, Team File spec, consumer field map, auto-managed field ownership, Dataview query patterns"
   - "2.1.0: P56-W4 gap resolution — session_date + branch (inbox session-notes variant), title + updated + domain + enforcement values (policy schema), context-packet + prompt type schemas, *.spec.md + *.team.md conventions, schema ownership model (Section 12), policy/context-packet/idea status values (Section 4)"
   - "2.2.0: P56-W4 amendment — phase_roles schema for team files (default role matrix + lookup chain), domain elevated to cross-cutting Optional field (workflow routing, execution tiers)"
+  - "3.1.0: Add policy_refs Optional field to type:project schema, add type:design schema (14 existing notes), register design in Type Values and Status Values"
 ```
