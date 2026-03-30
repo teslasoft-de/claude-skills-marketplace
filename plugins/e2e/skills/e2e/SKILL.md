@@ -17,9 +17,9 @@ negative_triggers:
   - unit testing only (use framework directly)
   - integration tests without UI
   - performance/load testing
-version: 1.2.0
+version: 1.2.1
 author: Christian Kusmanow / Claude
-last_updated: 2026-01-23
+last_updated: 2026-03-30
 security:
   trust_model: Test commands run locally, dashboard API is read-only
   api_endpoints:
