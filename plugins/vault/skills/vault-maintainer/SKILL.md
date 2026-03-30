@@ -23,7 +23,7 @@ negative_triggers:
   - frontmatter schema definition
   - git operations
   - plugin development
-version: 1.1.0
+version: 1.2.0
 author: Christian Kusmanow / Claude
 last_updated: 2026-03-30
 ---
@@ -68,19 +68,39 @@ Quick reference for maintenance decisions:
 
 **Important:** `type: resource` is canonical (never `ressource`). `assigned_role` is canonical (never `role`). `phase` must be a string value: `collect`, `analyze`, `implement`, `verify`, `integrate`.
 
-### Project Field — Wikilink Required (CRITICAL)
+### Wikilink Fields — Format Rules (CRITICAL)
 
-The `project` field on **all PARA types** (inbox, project-master, project-team, and the project note itself) MUST use quoted wikilink format:
+The `project` and `goal` fields use wikilink format. Getting this wrong breaks Dataview, lifecycle panels, and para-indexer relationship chains.
+
+#### `project` field — all PARA types
 
 ```yaml
 project: "[[P60-Cowork-Plugin-Rewrite]]"   # CORRECT
-project: P60-Cowork-Plugin-Rewrite           # WRONG — plain string, breaks Dataview + lifecycle panels
-project: [[P60-Cowork-Plugin-Rewrite]]       # WRONG — unquoted, YAML parser may misinterpret
+project: P60-Cowork-Plugin-Rewrite           # WRONG — plain string
+project: [[P60-Cowork-Plugin-Rewrite]]       # WRONG — unquoted
 ```
 
-**Why this matters:** para-indexer, inbox-lifecycle.js, InboxLifecyclePanel, and all Dataview dashboards resolve project relationships via wikilink traversal. A plain string breaks the entire project→inbox relationship chain. **Every file you create or edit must use the `"[[...]]"` format.**
+#### `goal` field — project notes only
 
-**The linter may fix working-tree copies AFTER staging** — always verify the staged version matches `"[[...]]"` before committing (use `git diff --cached` to confirm).
+```yaml
+# CORRECT — single goal (quoted wikilink string)
+goal: "[[G-2026-Q1 Teslasoft Portfolio fertigstellen]]"
+
+# CORRECT — multiple goals (YAML block sequence)
+goal:
+  - "[[G-2026-Q1 Teslasoft Portfolio fertigstellen]]"
+  - "[[G-2026-Q1 FixIt Aachen Mockup vorbereiten]]"
+
+# WRONG — inline bracket array, breaks Dataview queries
+goal: ["[[G-2026-Q1 Teslasoft Portfolio fertigstellen]]"]
+
+# WRONG — unquoted wikilink
+goal: [[G-2026-Q1 Teslasoft Portfolio fertigstellen]]
+```
+
+For a single goal use a quoted wikilink string. For multiple goals use YAML block sequence (one entry per line with `  - `). Never use inline bracket array `[...]` syntax.
+
+**The linter may fix working-tree copies AFTER staging.** Always verify staged content with `git diff --cached` before committing — the staged version is what goes into git, not the working-tree copy.
 
 ---
 
