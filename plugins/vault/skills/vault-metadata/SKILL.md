@@ -862,7 +862,7 @@ Always check `vault-notes` Common Tasks for safe modification workflows.
 ---
 type: spec
 status: active                     # active | completed | superseded
-project: P56-Vault-Frontmatter-Maintenance
+project: "[[P56-Vault-Frontmatter-Maintenance]]"
 created: YYYY-MM-DD
 tags: []
 ---
