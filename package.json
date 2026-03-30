@@ -1,6 +1,6 @@
 {
   "name": "@teslasoft/claude-skills-marketplace",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Professional skills for Claude Code: UX design, authentication patterns, collaboration workflows, and developer tools",
   "license": "MIT",
   "keywords": [
@@ -25,11 +25,11 @@
   "type": "module",
   "main": "main.js",
   "bin": {
-    "plugin-version": "plugins/skill-design/scripts/plugin-version.js"
+    "plugin-version": "plugins/skill-design/scripts/plugin-version.cjs"
   },
   "scripts": {
-    "plugin:version": "node plugins/skill-design/scripts/plugin-version.js",
-    "plugin:version:test": "node --test plugins/skill-design/scripts/plugin-version.test.js"
+    "plugin:version": "node plugins/skill-design/scripts/plugin-version.cjs",
+    "plugin:version:test": "node --test plugins/skill-design/scripts/plugin-version.test.cjs"
   },
   "dependencies": {
     "zod": "latest"

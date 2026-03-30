@@ -201,15 +201,6 @@ function parseSkillFrontmatter(content) {
   return result;
 }
 
-function updateSkillFrontmatterField(content, field, value) {
-  // Replace `field: <old>` line within the frontmatter block
-  return content.replace(
-    /^(---\r?\n[\s\S]*?)^(\s*field_placeholder:\s*.*)(\r?\n[\s\S]*?^---)/m,
-    // Use a function approach for safety
-    () => null
-  );
-}
-
 function setSkillField(content, field, value) {
   // Regex that matches `field: anything` within frontmatter (lines 1 to ---)
   const frontmatterRe = /^(---\r?\n)([\s\S]*?)(\r?\n---)/;
@@ -281,13 +272,28 @@ function readPluginVersion(pluginDir) {
 }
 
 function readSkillVersion(pluginDir) {
-  const skillMd = findPrimarySkillMd(pluginDir);
-  if (!skillMd) return null;
-  try {
-    const content = fs.readFileSync(skillMd, 'utf8');
-    const fm = parseSkillFrontmatter(content);
-    return fm.version || null;
-  } catch { return null; }
+  return readHighestSkillVersion(pluginDir);
+}
+
+/**
+ * Find the highest version across ALL SKILL.md files in a plugin directory.
+ * Returns the highest semver found, or null if none.
+ */
+function readHighestSkillVersion(pluginDir) {
+  const allSkills = findAllSkillMds(pluginDir);
+  let highest = null;
+  for (const skillPath of allSkills) {
+    try {
+      const content = fs.readFileSync(skillPath, 'utf8');
+      const fm = parseSkillFrontmatter(content);
+      if (fm.version) {
+        if (!highest || compareSemver(fm.version, highest) > 0) {
+          highest = fm.version;
+        }
+      }
+    } catch { /* skip unreadable */ }
+  }
+  return highest;
 }
 
 // ── Write helpers ──────────────────────────────────────────────────────────
@@ -413,10 +419,24 @@ function cmdSync(filter, unify = true) {
       if (!matchesFilter(name, filter)) continue;
       totalPlugins++;
 
-      const skillVer  = readSkillVersion(dir);
+      // Find the HIGHEST version across ALL SKILL.md files in this plugin
+      const allSkills = findAllSkillMds(dir);
+      let highestVer = null;
+      for (const skillPath of allSkills) {
+        try {
+          const content = fs.readFileSync(skillPath, 'utf8');
+          const fm = parseSkillFrontmatter(content);
+          if (fm.version) {
+            if (!highestVer || compareSemver(fm.version, highestVer) > 0) {
+              highestVer = fm.version;
+            }
+          }
+        } catch { /* skip unreadable */ }
+      }
+
       const pluginVer = readPluginVersion(dir);
 
-      if (!skillVer) {
+      if (!highestVer) {
         console.log(`  SKIP  ${name} — no SKILL.md version found`);
         continue;
       }
@@ -425,10 +445,10 @@ function cmdSync(filter, unify = true) {
         continue;
       }
 
-      // Sync plugin.json ← primary SKILL.md
-      if (pluginVer !== skillVer) {
-        writePluginVersion(dir, skillVer);
-        console.log(`  SYNC  ${name}: plugin.json ${pluginVer} → ${skillVer}`);
+      // Sync plugin.json ← highest SKILL.md version
+      if (pluginVer !== highestVer) {
+        writePluginVersion(dir, highestVer);
+        console.log(`  SYNC  ${name}: plugin.json ${pluginVer} → ${highestVer}`);
         allStaged.push(getPluginJson(dir));
         totalUpdated++;
       } else {
@@ -436,19 +456,18 @@ function cmdSync(filter, unify = true) {
         totalAlready++;
       }
 
-      // Unify: sync ALL secondary SKILL.md files to the primary version (--no-unify skips this)
+      // Unify: bring all SKILL.md files UP to the highest version (never downgrade)
       if (unify) {
-        const allSkills = findAllSkillMds(dir);
         for (const skillPath of allSkills) {
           try {
             const content = fs.readFileSync(skillPath, 'utf8');
             const fm = parseSkillFrontmatter(content);
-            if (fm.version && fm.version !== skillVer) {
-              let updated = setSkillField(content, 'version', skillVer);
+            if (fm.version && compareSemver(fm.version, highestVer) < 0) {
+              let updated = setSkillField(content, 'version', highestVer);
               updated = setSkillField(updated, 'last_updated', TODAY);
               fs.writeFileSync(skillPath, updated);
               const relName = path.relative(dir, skillPath).replace(/\\/g, '/');
-              console.log(`  UNIFY ${name}/${relName}: ${fm.version} → ${skillVer}`);
+              console.log(`  UNIFY ${name}/${relName}: ${fm.version} → ${highestVer}`);
               allStaged.push(skillPath);
               totalUpdated++;
             }
@@ -692,7 +711,8 @@ function parseUnifyFlag(args) {
 }
 
 // ── Main ───────────────────────────────────────────────────────────────────
-const args = process.argv.slice(2);
+// Strip leading '--' (pnpm pass-through separator: `pnpm plugin:version -- sync`)
+const args = process.argv.slice(2).filter(a => a !== '--');
 const cmd  = args[0];
 const pluginFilter = parsePluginFilter(args);
 const shouldUnify = parseUnifyFlag(args);
