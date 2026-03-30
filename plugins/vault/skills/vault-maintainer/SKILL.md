@@ -23,9 +23,9 @@ negative_triggers:
   - frontmatter schema definition
   - git operations
   - plugin development
-version: 1.0.0
+version: 1.1.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-03-29
+last_updated: 2026-03-30
 ---
 
 # Vault Maintainer
@@ -67,6 +67,20 @@ Quick reference for maintenance decisions:
 **Canonical type values:** `inbox`, `project`, `goal`, `area`, `resource`, `spec`, `collab`, `science`, `skill`
 
 **Important:** `type: resource` is canonical (never `ressource`). `assigned_role` is canonical (never `role`). `phase` must be a string value: `collect`, `analyze`, `implement`, `verify`, `integrate`.
+
+### Project Field — Wikilink Required (CRITICAL)
+
+The `project` field on **all PARA types** (inbox, project-master, project-team, and the project note itself) MUST use quoted wikilink format:
+
+```yaml
+project: "[[P60-Cowork-Plugin-Rewrite]]"   # CORRECT
+project: P60-Cowork-Plugin-Rewrite           # WRONG — plain string, breaks Dataview + lifecycle panels
+project: [[P60-Cowork-Plugin-Rewrite]]       # WRONG — unquoted, YAML parser may misinterpret
+```
+
+**Why this matters:** para-indexer, inbox-lifecycle.js, InboxLifecyclePanel, and all Dataview dashboards resolve project relationships via wikilink traversal. A plain string breaks the entire project→inbox relationship chain. **Every file you create or edit must use the `"[[...]]"` format.**
+
+**The linter may fix working-tree copies AFTER staging** — always verify the staged version matches `"[[...]]"` before committing (use `git diff --cached` to confirm).
 
 ---
 
