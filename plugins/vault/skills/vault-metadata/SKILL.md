@@ -41,9 +41,9 @@ negative_triggers:
   - use template
   - apply template
   - archive note
-version: 3.1.0
+version: 3.2.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-03-24
+last_updated: 2026-03-31
 ---
 
 # Vault Metadata — Canonical Frontmatter Schema Reference
@@ -463,6 +463,7 @@ created: YYYY-MM-DD
 # ── OPTIONAL ─────────────────────────────────────────────
 scope: [agents]                    # Array of scope identifiers
 applies_to: [all-roles]            # Array of target roles/systems
+target_roles: [developer, architect] # Roles that MUST know this policy (compliance tests)
 domain: quality                    # governance | operations | git | orchestration | infrastructure | quality | documentation
 updated: YYYY-MM-DD               # Last update date (use `updated`, not `last_updated`)
 tags: []
@@ -947,4 +948,5 @@ changelog:
   - "2.1.0: P56-W4 gap resolution — session_date + branch (inbox session-notes variant), title + updated + domain + enforcement values (policy schema), context-packet + prompt type schemas, *.spec.md + *.team.md conventions, schema ownership model (Section 12), policy/context-packet/idea status values (Section 4)"
   - "2.2.0: P56-W4 amendment — phase_roles schema for team files (default role matrix + lookup chain), domain elevated to cross-cutting Optional field (workflow routing, execution tiers)"
   - "3.1.0: Add policy_refs Optional field to type:project schema, add type:design schema (14 existing notes), register design in Type Values and Status Values"
+  - "3.2.0: Add target_roles Optional field to policy schema — compliance testing infrastructure (S216 policy audit)"
 ```
