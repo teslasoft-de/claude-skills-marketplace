@@ -41,9 +41,9 @@ negative_triggers:
   - use template
   - apply template
   - archive note
-version: 3.2.0
+version: 3.3.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-03-31
+last_updated: 2026-04-02
 ---
 
 # Vault Metadata — Canonical Frontmatter Schema Reference
@@ -74,6 +74,8 @@ Single source of truth for all PARA frontmatter schemas in the Teslasoft Obsidia
 5. For Dataview queries, see Section 9 for patterns
 
 **Checkpoint**: The note's frontmatter contains all Required fields and uses canonical values from this skill.
+
+> **Wikilink format:** Always `"[[filename]]"` (filename-only). Never `"[[folder/filename]]"` unless basename is ambiguous. See vault-notes skill for full convention.
 
 ---
 

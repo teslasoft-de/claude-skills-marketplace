@@ -1,6 +1,6 @@
 {
   "name": "@teslasoft/claude-skills-marketplace",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Professional skills for Claude Code: UX design, authentication patterns, collaboration workflows, and developer tools",
   "license": "MIT",
   "keywords": [

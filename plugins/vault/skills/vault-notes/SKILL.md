@@ -24,9 +24,9 @@ negative_triggers:
   - dataview query
   - frontmatter schema
   - metadata values
-version: 3.2.0
+version: 3.3.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-04-01
+last_updated: 2026-04-02
 ---
 
 # Vault Notes
@@ -359,6 +359,23 @@ created: YYYY-MM-DD
    ```
 4. Add Key Results (KR1, KR2, KR3)
 5. Link to existing or planned projects
+
+---
+
+## Wikilink Convention
+
+Use filename-only wikilinks `[[filename]]`, never `[[folder/filename]]`. Obsidian resolves by searching the entire vault — filename-only links survive file moves (Inbox -> Projects -> Archive).
+
+**Prerequisite:** Filename must be globally unique. If multiple files share the same basename, path prefix is REQUIRED for disambiguation. Check uniqueness before stripping paths.
+
+**Naming conventions ensuring uniqueness:**
+- Projects: `P{XX}-Name.md` (unique by P-number)
+- Work items: `p{XX}-w{N}-name.md` (unique by project+work-item number)
+- Specs: `*.spec.md` (LR-SPEC-001)
+- Team files: `*.team.md` (LR-TEAM-001)
+- Master trackers: `P{XX}-Master.md` (unique by P-number)
+
+**No `[ARCHIVED]` suffix on filenames.** The `90_Archive/` folder signals archived status. Files keep original names so wikilinks resolve regardless of location.
 
 ---
 
