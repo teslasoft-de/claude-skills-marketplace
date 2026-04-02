@@ -16,9 +16,9 @@ negative_triggers:
   - dashboard
   - cowork
   - nikola
-version: 3.0.0
+version: 3.2.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-02-17
+last_updated: 2026-04-01
 review_status: reviewed
 reviewed_at: "2026-02-17T11:30:00.000Z"
 ---

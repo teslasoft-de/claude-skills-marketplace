@@ -23,9 +23,9 @@ negative_triggers:
   - frontmatter schema definition
   - git operations
   - plugin development
-version: 1.2.0
+version: 3.2.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-03-30
+last_updated: 2026-04-01
 ---
 
 # Vault Maintainer

@@ -24,9 +24,9 @@ negative_triggers:
   - dataview query
   - frontmatter schema
   - metadata values
-version: 3.1.0
+version: 3.2.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-03-30
+last_updated: 2026-04-01
 ---
 
 # Vault Notes
