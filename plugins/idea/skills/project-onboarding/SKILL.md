@@ -211,7 +211,7 @@ Next Steps:
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.0.0
-last_updated: 2026-01-31
+last_updated: "2026-01-31"
 depends_on:
   - idea-tools:module-sync
   - idea-tools:config-backup

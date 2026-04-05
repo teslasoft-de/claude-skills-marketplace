@@ -296,11 +296,11 @@ Add lifecycle metadata:
 
 ```yaml
 metadata:
-  author: [name]
-  version: [semver]
-  last_updated: [YYYY-MM-DD]
-  change_surface: [where updates are expected]
-  extension_points: [where to add examples, scripts safely]
+  author: {{name}}
+  version: {{semver}}
+  last_updated: "{{YYYY-MM-DD}}"
+  change_surface: {{where updates are expected}}
+  extension_points: {{where to add examples, scripts safely}}
 ```
 
 ---
@@ -353,7 +353,7 @@ Before finalizing any skill, verify:
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.3.0
-last_updated: 2026-02-24
+last_updated: "2026-02-24"
 source: Agent Skills Reference (00_Inbox/Agent Skills Reference.txt)
 spec_reference: https://agentskills.io/specification
 changelog:

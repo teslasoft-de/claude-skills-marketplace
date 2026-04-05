@@ -428,9 +428,9 @@ operation, the database is always initialized before the collector starts.
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.4.0
-last_updated: 2026-02-11
-source: docs/plans/2026-02-07-jarvis-agent-design.md
-migration: docs/plans/2026-02-07-jarvis-sqlite-migration.md
+last_updated: "2026-02-07"
+source: "[[docs/plans/2026-02-07-jarvis-agent-design.md]]"
+migration: "[[docs/plans/2026-02-07-jarvis-sqlite-migration.md]]"
 change_surface: references/ (command updates, schema changes)
 extension_points: references/commands.md (new commands)
 ```

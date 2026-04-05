@@ -90,7 +90,7 @@ PARA-based note operations for the Teslasoft Obsidian vault. Covers folder struc
 ---
 type: goal
 status: planning | active | reviewing | completed | partial
-horizon: YYYY-Qn
+horizon: "[[YYYY-Qn]]"
 ---
 ```
 
@@ -188,7 +188,7 @@ patreonURL: https://...
 ---
 type: research
 status: exploring | active | blocked | parked | concluded | integrated
-created: YYYY-MM-DD
+created: "YYYY-MM-DD"
 ---
 ```
 
@@ -307,7 +307,7 @@ created: YYYY-MM-DD
    ---
    type: archive
    originalType: [goal|project|area|resource|inbox]
-   archivedDate: YYYY-MM-DD
+   archivedDate: "YYYY-MM-DD"
    originalLocation: [original folder path]
    tags: [archived]
    ---
@@ -354,7 +354,7 @@ created: YYYY-MM-DD
    ---
    type: goal
    status: active
-   horizon: YYYY-Qn
+   horizon: "[[YYYY-Qn]]"
    ---
    ```
 4. Add Key Results (KR1, KR2, KR3)
@@ -392,7 +392,7 @@ Use filename-only wikilinks `[[filename]]`, never `[[folder/filename]]`. Obsidia
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.2.0
-last_updated: 2026-03-21
+last_updated: "2026-03-21"
 source: Extracted from CLAUDE.md (Core Principles, Folder Structure, Note Types, Working with Notes, Common Tasks)
 change_surface: Note type patterns, common tasks, folder structure
 extension_points: Add new note types, update common tasks

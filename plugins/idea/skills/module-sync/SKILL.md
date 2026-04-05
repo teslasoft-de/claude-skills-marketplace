@@ -231,6 +231,6 @@ build/
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.0.0
-last_updated: 2026-01-31
+last_updated: "2026-01-31"
 migrated_from: idea-automation v1.1.0
 ```

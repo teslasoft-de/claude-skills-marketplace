@@ -159,7 +159,7 @@ This skill orchestrates:
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.0.0
-last_updated: 2026-01-31
+last_updated: "2026-01-31"
 depends_on:
   - idea-tools:config-backup
   - idea-tools:module-sync

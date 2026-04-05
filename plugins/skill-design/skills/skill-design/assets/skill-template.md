@@ -120,7 +120,7 @@ triggers:
 ```yaml
 author: <Your Name>
 version: 1.0.0
-last_updated: <YYYY-MM-DD>
+last_updated: "YYYY-MM-DD"
 change_surface: <Where updates are expected>
 extension_points: <Where to add examples/scripts safely>
 ```

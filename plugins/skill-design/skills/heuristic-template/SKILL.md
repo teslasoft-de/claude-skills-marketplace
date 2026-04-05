@@ -359,7 +359,7 @@ heuristic-template/
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.0.0
-last_updated: 2026-02-03
+last_updated: "2026-02-03"
 parent_skill: skill-design
 changelog:
   - "1.0.0: Initial skill from P19 inbox material"

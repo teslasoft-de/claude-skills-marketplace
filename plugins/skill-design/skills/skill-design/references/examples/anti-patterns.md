@@ -281,7 +281,7 @@ Always include metadata:
 ## Metadata
 author: Your Name
 version: 1.0.0
-last_updated: 2026-01-23
+last_updated: "2026-01-23"
 change_surface: Procedure steps may change with new API versions
 extension_points: Add examples to references/examples.md
 ```

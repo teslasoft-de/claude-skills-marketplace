@@ -294,7 +294,7 @@ After each significant action:
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.0.0
-last_updated: 2026-01-23
+last_updated: "2026-01-23"
 source:
   - Platform Agent Architecture (60_Science/)
   - JetBrains Context Management Research (2025)

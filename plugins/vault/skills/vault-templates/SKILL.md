@@ -52,7 +52,7 @@ All 12 Obsidian template specifications for the Teslasoft vault. Templates are i
 **Key Fields:**
 - `type: goal`
 - `status: planning | active | reviewing | completed | partial`
-- `horizon: YYYY-Qn` (auto-generated from current date)
+- `horizon: "[[YYYY-Qn]]"` (auto-generated from current date)
 - `created: YYYY-MM-DD` (auto-generated)
 
 **Sections:**
@@ -318,7 +318,7 @@ All 12 Obsidian template specifications for the Teslasoft vault. Templates are i
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.2.0
-last_updated: 2026-03-21
+last_updated: "2026-03-21"
 source: Extracted from CLAUDE.md (Template Reference section, lines 244-505)
 change_surface: Template specifications, best practices
 extension_points: Add new template types

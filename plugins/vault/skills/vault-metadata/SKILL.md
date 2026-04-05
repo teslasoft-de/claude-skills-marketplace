@@ -114,16 +114,15 @@ The vault has TWO inbox models: (A) GTD quick-capture and (B) CI-001 phased work
 # ── REQUIRED ─────────────────────────────────────────────
 type: inbox                        # Always 'inbox'
 status: pending                    # pending | active | blocked | done
-project: P##-ProjectName           # Must reference a 20_Projects/ entry
+project: "[[P##-Project-Name]]"           # Must reference a 20_Projects/ entry
 
 # ── IMPORTANT ────────────────────────────────────────────
 priority: normal                   # urgent-important | important | urgent | normal
 execution_mode: parallel-session   # parallel-session | single-session | async
-assigned_role: developer           # Valid role from roles.index.yaml
+assigned_role: "[[.claude/roles/developer/SKILL|Developer]]"  # Valid role from roles.index.yaml
 assigned_team: "[[P58-Team]]"      # Link to P{id}-Team.md
 phase: collect                     # collect | analyze | implement | verify | integrate
-created: YYYY-MM-DD
-
+created: "YYYY-MM-DD"
 # ── OPTIONAL ─────────────────────────────────────────────
 depends_on: slug                   # Dependency slug (other work item)
 tags: []
@@ -134,21 +133,21 @@ session_date: "YYYY-MM-DD HH:mm"  # Session-notes variant only (see 2.1c)
 branch: project/P##-name          # Session-notes variant only (see 2.1c)
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
-last_activity: YYYY-MM-DD          # inbox-lifecycle.js
+last_activity: "YYYY-MM-DD"          # inbox-lifecycle.js
 checkpoint_count: 0                # inbox-lifecycle.js
 last_commit: abc1234               # inbox-lifecycle.js
 dispatched_to: .worktrees/...      # Set when dispatched to worktree
 completed_session: S###            # Set on completion
-completed_date: YYYY-MM-DD         # Set on completion
+completed_date: "YYYY-MM-DD"         # Set on completion
 commits: "hash1,hash2"            # Filled on completion
-blocked: false                     # Toggled by panel
+blocked: "true"                     # Toggled by panel
 gate_status: null                  # PASS | WARN | BLOCK
 ```
 
 ### 2.1b Inbox (GTD Quick-Capture — Model A)
 
 ```yaml
-captured: YYYY-MM-DD HH:mm         # Capture timestamp
+captured: "YYYY-MM-DD HH:mm"         # Capture timestamp
 processed: false                    # true when triaged
 tags: [inbox]                       # Always includes 'inbox'
 ```
@@ -173,11 +172,10 @@ branch: project/P58-w14            # Git branch for this session's work
 # ── REQUIRED ─────────────────────────────────────────────
 type: goal
 status: active                     # planning | active | reviewing | completed | partial
-horizon: YYYY-QN                   # e.g., 2026-Q1
+horizon: "YYYY-QN"                   # e.g., 2026-Q1
 
 # ── IMPORTANT ────────────────────────────────────────────
-created: YYYY-MM-DD
-
+created: "YYYY-MM-DD"
 # ── STRUCTURED (widget + user) ───────────────────────────
 key_results:                       # Structured KR array
   - id: kr1
@@ -190,7 +188,7 @@ key_results:                       # Structured KR array
 tags: []
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
-completed_date: YYYY-MM-DD         # Set when status → completed
+completed_date: "YYYY-MM-DD"         # Set when status → completed
 ```
 
 ### 2.3 Project
@@ -202,8 +200,8 @@ status: active                     # planning | active | on-hold | completed
 goal: ["[[G-YYYY-QN ...]]"]        # Array of wikilinks to parent goals
 
 # ── IMPORTANT ────────────────────────────────────────────
-project: P##-ProjectName           # Canonical project ID field
-created: YYYY-MM-DD
+project: "[[P##-Project-Name]]"          # Canonical project ID field
+created: "YYYY-MM-DD"
 repoPath: path/to/repo             # External code location (Windows absolute path)
 
 # ── OPTIONAL ─────────────────────────────────────────────
@@ -213,7 +211,7 @@ title: "Human-readable title"
 policy_refs: []                    # Array of policy IDs (e.g., [HAW-001, CI-001])
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
-last_activity: YYYY-MM-DD          # Updated by panel/agent
+last_activity: "YYYY-MM-DD"          # Updated by panel/agent
 ```
 
 ### 2.4 Area
@@ -224,15 +222,14 @@ type: area
 
 # ── IMPORTANT ────────────────────────────────────────────
 status: active                     # active | hibernating
-created: YYYY-MM-DD
-
+created: "YYYY-MM-DD"
 # ── OPTIONAL ─────────────────────────────────────────────
 projects: []                       # Array of wikilinks
 resources: []                      # Array of wikilinks
 tags: []
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
-last_reviewed: YYYY-MM-DD          # AreaLifecyclePanel
+last_reviewed: "YYYY-MM-DD"          # AreaLifecyclePanel
 review_cycle: monthly              # monthly | quarterly | manual
 hibernated: false                  # AreaLifecyclePanel
 ```
@@ -248,12 +245,12 @@ category: AI                       # AI | Engineering | IoT | Hosting | Protocol
 
 # ── OPTIONAL ─────────────────────────────────────────────
 repoPath: path/to/repo             # External code location
-created: YYYY-MM-DD
+created: "YYYY-MM-DD"
 status: active                     # active (optional for resources)
 tags: []
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
-last_verified: YYYY-MM-DD          # ResourceLifecyclePanel
+last_verified: "YYYY-MM-DD"          # ResourceLifecyclePanel
 depth: reference                   # reference | deep-dive
 outdated: false                    # ResourceLifecyclePanel
 ```
@@ -267,7 +264,7 @@ status: active                     # planning | active | paused | completed
 partner: Name
 
 # ── IMPORTANT ────────────────────────────────────────────
-created: YYYY-MM-DD
+created: "YYYY-MM-DD"
 related_projects: [P44, P35]       # Array of project IDs
 
 # ── OPTIONAL ─────────────────────────────────────────────
@@ -276,8 +273,8 @@ contactEmail: email@...
 tags: []
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
-last_activity: YYYY-MM-DD          # CollabLifecyclePanel
-next_meeting: YYYY-MM-DD           # CollabLifecyclePanel
+last_activity: "YYYY-MM-DD"          # CollabLifecyclePanel
+next_meeting: "YYYY-MM-DD"           # CollabLifecyclePanel
 ```
 
 ### 2.7 Research / Science
@@ -289,15 +286,15 @@ status: active                     # exploring | active | blocked | parked | con
 
 # ── IMPORTANT ────────────────────────────────────────────
 category: Architecture             # Free-form category
-created: YYYY-MM-DD
+created: "YYYY-MM-DD"
 related_projects: []               # Array of project IDs
 
 # ── OPTIONAL ─────────────────────────────────────────────
 tags: []
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
-concluded_date: YYYY-MM-DD         # ScienceLifecyclePanel
-blocked: false                     # ScienceLifecyclePanel
+concluded_date: "YYYY-MM-DD"         # ScienceLifecyclePanel
+blocked: "false"                     # ScienceLifecyclePanel
 parked: false                      # ScienceLifecyclePanel
 derived_project_suggested: false   # ScienceLifecyclePanel
 ```
@@ -312,15 +309,14 @@ type: skill
 level: expert                      # novice | developing | proficient | expert | master
 
 # ── IMPORTANT ────────────────────────────────────────────
-created: YYYY-MM-DD
-
+created: "YYYY-MM-DD"
 # ── OPTIONAL ─────────────────────────────────────────────
 related_areas: []                  # Wikilinks to 30_Areas/
 related_goals: []                  # Wikilinks to 10_Goals/
 tags: []
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
-last_practiced: YYYY-MM-DD         # SkillLifecyclePanel
+last_practiced: "YYYY-MM-DD"         # SkillLifecyclePanel
 ```
 
 ### 2.9 Additional Types
@@ -333,8 +329,8 @@ type: adr
 status: accepted                   # proposed | accepted | deprecated | superseded
 
 # ── IMPORTANT ────────────────────────────────────────────
-date: YYYY-MM-DD                   # Decision date
-project: P##                       # Related project
+date: "YYYY-MM-DD"                   # Decision date
+project: "[[P##-Project-Name]]"    # Related project
 
 # ── OPTIONAL ─────────────────────────────────────────────
 session: S###
@@ -348,16 +344,16 @@ tags: []
 ```yaml
 # ── REQUIRED ─────────────────────────────────────────────
 type: project-master
-project: P##-ProjectName
+project: "[[P##-Project-Name]]"
 status: active                     # active | completed
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
-created: YYYY-MM-DD
-last_activity: YYYY-MM-DD
+created: "YYYY-MM-DD"
+last_activity: "YYYY-MM-DD"
 checkpoint_count: 0
 last_commit: hash
 phase: collect                     # collect | analyze | implement | verify | integrate
-blocked: false
+blocked: "false"
 priority: normal                   # urgent-important | important | urgent | normal
 tags: []
 ```
@@ -370,11 +366,11 @@ tags: []
 ```yaml
 # ── REQUIRED ─────────────────────────────────────────────
 type: project-team
-project: P##-ProjectName
+project: "[[P##-Project-Name]]"
 status: active                     # active | completed
 
 # ── IMPORTANT ────────────────────────────────────────────
-created: YYYY-MM-DD
+created: "YYYY-MM-DD"
 phase_roles:                       # Per-phase role assignments (overrides defaults)
   collect: investigator            # Who runs the COLLECT phase
   analyze: planner                 # Who runs the ANALYZE phase
@@ -419,9 +415,8 @@ type: design
 status: draft                      # draft | approved | complete
 
 # ── IMPORTANT ────────────────────────────────────────────
-project: P##                       # Related project ID or wikilink
-created: YYYY-MM-DD
-
+project: "[[P##-Project-Name]]"    # Related project ID or wikilink
+created: "YYYY-MM-DD"
 # ── OPTIONAL ─────────────────────────────────────────────
 session: S###                      # Session that produced this design
 author: role-name                  # Author role
@@ -441,7 +436,7 @@ status: active                     # active | processed | archived
 # ── OPTIONAL ─────────────────────────────────────────────
 project: P##
 priority: normal                   # P1 | P2 | P3 | normal
-created: YYYY-MM-DD
+created: "YYYY-MM-DD"
 source: "where the idea came from"
 tags: []
 ```
@@ -460,14 +455,13 @@ enforcement: BLOCK                 # BLOCK | WARN | ADVISORY
 
 # ── IMPORTANT ────────────────────────────────────────────
 title: "Skill Reference Integrity" # Human-readable policy title
-created: YYYY-MM-DD
-
+created: "YYYY-MM-DD"
 # ── OPTIONAL ─────────────────────────────────────────────
 scope: [agents]                    # Array of scope identifiers
 applies_to: [all-roles]            # Array of target roles/systems
 target_roles: [developer, architect] # Roles that MUST know this policy (compliance tests)
 domain: quality                    # governance | operations | git | orchestration | infrastructure | quality | documentation
-updated: YYYY-MM-DD               # Last update date (use `updated`, not `last_updated`)
+updated: "YYYY-MM-DD"               # Last update date (use `updated`, not `last_updated`)
 tags: []
 ```
 
@@ -506,7 +500,7 @@ status: pending                    # pending | active | completed
 inbox_ref: 00_Inbox/P25-Harness-Telemetry/p25-w15.md  # Path to source inbox item
 worktree_path: .worktrees/p25-w15/ # Worktree directory
 branch: work/p25-w15              # Git branch
-role: developer                    # Assigned role
+assigned_role: "[[developer]]"                    # Assigned role
 created: YYYY-MM-DDTHH:mm:ss.sssZ # ISO 8601 timestamp
 
 # ── OPTIONAL ─────────────────────────────────────────────
@@ -526,9 +520,8 @@ description: |
   Brief description of what this prompt accomplishes.
 
 # ── IMPORTANT ────────────────────────────────────────────
-agent: orchestrator                # Target agent role
-created: YYYY-MM-DD
-
+agent: "[[.claude/agents/orchestrator|Orchestrator]]"                # Target agent role
+created: "YYYY-MM-DD"
 # ── OPTIONAL ─────────────────────────────────────────────
 skills: [/skill-name]              # Skills the prompt requires
 tools: [tool-name]                 # Tools the prompt uses
@@ -866,7 +859,7 @@ Always check `vault-notes` Common Tasks for safe modification workflows.
 type: spec
 status: active                     # active | completed | superseded
 project: "[[P56-Vault-Frontmatter-Maintenance]]"
-created: YYYY-MM-DD
+created: "YYYY-MM-DD"
 tags: []
 ---
 ```
@@ -891,9 +884,9 @@ tags: []
 ```yaml
 ---
 type: project-team
-project: P##-ProjectName
+project: "[[P##-Project-Name]]"
 status: active                     # active | completed
-created: YYYY-MM-DD
+created: "YYYY-MM-DD"
 ---
 ```
 
@@ -940,7 +933,7 @@ vault-metadata is the **single source of truth** (SSOT) for all PARA frontmatter
 ```yaml
 author: Christian Kusmanow / Claude
 version: 3.1.0
-last_updated: 2026-03-24
+last_updated: "2026-03-24"
 source: P56-W1 canonical schema definitions + P56-W4 gap resolution
 change_surface: Per-type schemas, consumer maps, auto-managed field ownership, file conventions
 extension_points: New PARA types (add to Section 2), new consumers (add to Section 7), new conventions (add to Section 11)

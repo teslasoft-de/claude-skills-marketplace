@@ -338,7 +338,7 @@ Each thread has a verification command that must pass before committing.
 ```yaml
 author: Christian Kusmanow / Claude
 version: 2.4.0
-last_updated: 2026-02-16
+last_updated: "2026-02-13"
 change_surface: references/ (command details, examples)
 extension_points: references/command-handlers.md (new commands)
 ```

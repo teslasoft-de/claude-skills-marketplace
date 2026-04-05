@@ -458,7 +458,7 @@ Protect routes with realm/role requirements.
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.0.0
-last_updated: 2026-01-23
+last_updated: "2026-01-23"
 source: IoT Admin Backend (40_Resources/AwesomeNodes/IoT Admin Backend.md)
 patterns:
   - Realm-based authorization (3-tier hierarchy)

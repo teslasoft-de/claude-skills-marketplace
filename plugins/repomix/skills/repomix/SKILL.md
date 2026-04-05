@@ -149,7 +149,7 @@ See [Bundle Workflow](references/bundle-workflow.md) for details.
 ```yaml
 author: Christian Kusmanow / Claude
 version: 2.0.0
-last_updated: 2026-01-23
+last_updated: "2026-01-23"
 change_surface: references/ (CLI updates, new bundle types)
 extension_points: references/bundle-workflow.md (new bundle segments)
 ```

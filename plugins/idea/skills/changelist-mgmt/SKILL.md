@@ -307,7 +307,7 @@ Collab skill can read this to:
 ```yaml
 author: Christian Kusmanow / Claude
 version: 1.0.0
-last_updated: 2026-01-31
+last_updated: "2026-01-31"
 change_surface: references/ (mappings, examples)
 extension_points: project-mapping.md (new project patterns)
 ```
