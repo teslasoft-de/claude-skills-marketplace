@@ -529,7 +529,7 @@ review: |                          # Review instructions
   Optional review guidance.
 ```
 
-**Location:** `00_Inbox/.prompts/`, `00_Inbox/s{N}/`, `.prompts/`
+**Location:** `00_Inbox/.prompts/`, `00_Inbox/s{{N}}/`, `.prompts/`
 **Purpose:** Reusable agent prompt templates. Template: `.obsidian/templates/Prompt.md`
 
 ---
@@ -554,7 +554,7 @@ review: |                          # Review instructions
 | `archive` | `90_Archive/` |
 | `policy` | `coordination/policies/` |
 | `context-packet` | `coordination/context-packets/` |
-| `prompt` | `00_Inbox/.prompts/`, `.prompts/`, `00_Inbox/s{N}/` |
+| `prompt` | `00_Inbox/.prompts/`, `.prompts/`, `00_Inbox/s{{N}}/` |
 
 ---
 
