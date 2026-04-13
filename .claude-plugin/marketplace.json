@@ -86,7 +86,7 @@
       "name": "e2e",
       "source": "./plugins/e2e",
       "description": "E2E testing workflow with test-first development rules. Covers new features (test-first), test modifications (progressive testing), and refactoring (iterative testing)",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "author": {
         "name": "Teslasoft"
       },

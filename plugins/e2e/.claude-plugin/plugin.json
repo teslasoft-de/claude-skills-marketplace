@@ -1,6 +1,6 @@
 {
   "name": "e2e",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "E2E testing workflow with test-first development rules. Covers new features (test-first), test modifications (progressive testing), and refactoring (iterative testing). Framework-agnostic with Playwright/Cypress/Jest examples.",
   "author": {
     "name": "Teslasoft",
