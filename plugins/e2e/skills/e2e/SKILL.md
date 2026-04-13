@@ -17,9 +17,9 @@ negative_triggers:
   - unit testing only (use framework directly)
   - integration tests without UI
   - performance/load testing
-version: 1.3.0
+version: 1.4.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-04-02
+last_updated: 2026-04-12
 security:
   trust_model: Test commands run locally, dashboard API is read-only
   api_endpoints:
@@ -425,11 +425,68 @@ When invoked with "dashboard" argument:
 
 ---
 
+## Fixture-Driven Testing (Primary Workflow)
+
+The fixture-driven test environment is the standard E2E workflow for the Teslasoft vault.
+Fixtures are declarative test specs that run against an isolated Docker stack with no
+production vault dependency.
+
+### Architecture
+
+- **Fixture worktree:** `.worktrees/e2e-fixture/` — minimal PARA skeleton (11 directories)
+- **Isolated Docker stack:** `postgres-test:5433`, `drone-test:3837`, `vault-mcp-test:3938`
+- **Standalone compose:** `docker-compose.test.yml` (no production vault dependency)
+- **Fixture definitions:** `coordination/tests/fixtures/*.fixture.md`
+- **Baseline tracking:** `coordination/tests/baseline-report.json`
+
+### Standard Commands
+
+| Command | Purpose |
+|---------|---------|
+| `pnpm docker:test` | Start test containers |
+| `pnpm test:fixtures` | Run all 41 fixtures against fixture worktree |
+| `pnpm docker:test:down` | Stop and remove test containers |
+| `pnpm test:fixtures:ci` | CI mode — fail on regression |
+
+### Workflow
+
+```
+pnpm docker:test          # Start isolated test containers
+pnpm test:fixtures        # Run all fixtures (~500s)
+pnpm docker:test:down     # Clean up when done
+```
+
+### 3-Tier Gate Strategy
+
+| Gate | When | Behavior |
+|------|------|----------|
+| Project branches | During development | Fixtures run but DON'T block. Failures visible, parallel work continues. |
+| Merge to development | Integration | Mandatory gate, non-blocking (advisory warnings) |
+| Merge to main/master | Production | BLOCKING gate. Failures stop the merge. |
+
+**Rationale:** Flexibility during development, strict production safety net.
+
+### When to Use Fixture Tests vs Other Tests
+
+| Test Type | Use For | Command |
+|-----------|---------|---------|
+| **Fixture tests** | Integration, E2E, pipeline validation | `pnpm test:fixtures` |
+| **Unit tests** | Isolated function logic, pure transforms | Framework-specific (`pnpm test`, `bun test`) |
+| **Cypress** | Visual rendering, screenshots, video (LR-E2E-002) | `pnpm cypress:run` |
+
+Fixture tests are the primary verification mechanism for submodule changes (drone,
+vault-mcp, harness-telemetry). Always run `pnpm test:fixtures` after modifying
+submodule code.
+
+---
+
 ## Related Skills
 
 - `/teslasoft` - Teslasoft business context and portfolio goals
 - `/webstatic` - WebStatic PHP/TypeScript CMS framework context
 - `/repomix` - Repomix tool for packing codebases into AI-friendly formats
+- `e2e:vault-testing` — Fixture worktree architecture and PARA test patterns
+- `e2e:fixture-management` — Fixture runner, batching, baseline reports
 
 ---
 
@@ -441,11 +498,12 @@ When invoked with "dashboard" argument:
 
 ## Metadata
 
-**Last Updated:** 2026-01-23
-**Version:** 1.2.0
+**Last Updated:** 2026-04-12
+**Version:** 1.4.0
 **Author:** Christian Kusmanow / Claude
 **Scope:** Global
 **Changelog:**
+- v1.4.0: Added fixture-driven testing as primary E2E workflow (P54-W7), 3-tier gate strategy, standard commands
 - v1.2.0: SDL compliance - Added YAML frontmatter with triggers, negative_triggers, security section
 - v1.1.0: Added dashboard integration and E2E Results API
 - v1.0.0: Initial release with 3 testing rules (test-first, progressive, iterative)

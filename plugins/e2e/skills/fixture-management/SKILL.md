@@ -17,9 +17,9 @@ negative_triggers:
   - frontmatter assertions (use e2e:vault-testing)
   - visual testing (use e2e:e2e)
   - Cypress tests (use e2e:e2e)
-version: 1.3.0
+version: 1.4.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-04-02
+last_updated: 2026-04-12
 security:
   trust_model: File system read/write within .worktrees/test-fixtures/ only. No network access.
   api_endpoints: []
@@ -404,6 +404,70 @@ function reportToMarkdown(report) {
 
 ---
 
+## Fixture Runner Architecture (S233)
+
+### `spawnAndWait()` — No-Timeout Execution
+
+The fixture runner uses `spawnAndWait()` for all test execution. There are no timeouts
+(`AbortController`, `AbortSignal.timeout()`, `setTimeout`) per LR-TMO-001. If a test
+hangs, that is a real bug to investigate, not a timeout to manage.
+
+```javascript
+function spawnAndWait(cmd, cwd, env) {
+  return new Promise((resolve) => {
+    const child = spawn(cmd, { shell: true, cwd, env, stdio: 'pipe' });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; });
+    child.on('close', (code) => { resolve({ code, stdout, stderr }); });
+  });
+}
+```
+
+### Cross-Fixture Jest Batching (`planBatchSegments`)
+
+Multiple fixtures that share `runtime::cwd` (e.g., 7 Jest plugin fixtures all targeting
+`.obsidian/plugins/harness-telemetry/`) are merged into a single process invocation.
+This eliminates redundant cold-starts (~8-12s each for Jest module resolution + transform).
+
+**Batching rules:**
+- Eligible: has tests, single runtime::cwd group, runtime is `jest` or `node` (not `bun`)
+- `bun` fixtures cannot batch — each bootstraps a full server in `beforeAll` causing port conflicts
+- Consecutive eligible fixtures with the same key are grouped into one process
+- Results are mapped back to per-fixture granularity
+
+### Baseline Report Format
+
+The baseline report at `coordination/tests/baseline-report.json` tracks fixture results:
+
+```json
+{
+  "timestamp": "2026-04-12T...",
+  "vault_root": ".worktrees/e2e-fixture",
+  "test_mode": "fixture",       // "fixture" or "production"
+  "fixtures_total": 41,
+  "pass": 41, "fail": 0, "skip": 0,
+  "results": [
+    { "fixture_id": "FIX-001", "name": "...", "status": "pass", "duration_ms": 1234 }
+  ]
+}
+```
+
+**`test_mode` field:** Distinguishes fixture-only baselines (`"fixture"`) from production-vault
+baselines (`"production"`). Consumers use this to determine which environment produced the results.
+
+**Filter + merge:** When `--filter` is used, the runner merges current results with the
+existing baseline — only filtered fixture rows are replaced, all others are preserved.
+This enables per-fixture re-runs without destroying the broader baseline.
+
+### Seed Pattern (Future)
+
+Option B: `coordination/tests/fixtures/_seed/` — a directory for seed data files shared
+across multiple fixtures. Not currently needed (fixtures are self-contained) but documented
+as the designated location if cross-fixture shared state becomes necessary.
+
+---
+
 ## Workflow: Fixture Validation
 
 When invoked, guide the agent through fixture validation:
@@ -474,9 +538,10 @@ Execute a specific fixture end-to-end:
 
 ## Metadata
 
-**Last Updated:** 2026-04-02
-**Version:** 1.0.0
+**Last Updated:** 2026-04-12
+**Version:** 1.4.0
 **Author:** Christian Kusmanow / Claude
 **Scope:** Fixture lifecycle management for Docker-based testing
 **Changelog:**
+- v1.4.0: Added fixture runner architecture (spawnAndWait, cross-fixture batching, baseline report format, seed pattern)
 - v1.0.0: Initial release — parsing, validation, sync check, step execution, report generation

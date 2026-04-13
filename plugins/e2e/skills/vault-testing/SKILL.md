@@ -18,9 +18,9 @@ negative_triggers:
   - plugin UI testing (use e2e:e2e)
   - performance testing
   - load testing
-version: 1.3.0
+version: 1.4.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-04-02
+last_updated: 2026-04-12
 security:
   trust_model: Read-only vault analysis, fixture worktree creation in .worktrees/
   api_endpoints: []
@@ -180,53 +180,95 @@ function assertRelationships(fixturePath, frontmatter) {
 
 ---
 
-## Fixture Worktree Lifecycle
+## Test Environment Architecture (S233)
 
-### Phase 1: Create
+### Docker Compose: `docker-compose.test.yml`
+
+The test environment uses a **standalone** compose file (`docker-compose.test.yml`) that is
+fully independent from the production stack. No production vault dependency.
+
+| Container | Port | Image | Isolation |
+|-----------|------|-------|-----------|
+| `postgres-test` | 5433 | postgres:16-alpine (tmpfs) | Ephemeral, separate from prod (5432) |
+| `vault-drone-test` | 3837 | Custom (coordination/drone/) | Fixture VAULT_PATH |
+| `vault-mcp-test` | 3938 | Custom (coordination/vault-mcp/) | Fixture VAULT_PATH, VAULT_STATE_DIR isolated |
+
+### Key Mount Structure
+
+```
+.worktrees/e2e-fixture  ->  /vault          # Fixture PARA skeleton (not production vault)
+.git/modules            ->  /.git/modules:ro # Submodule gitdir resolution (root level, not /vault/)
+coordination/drone      ->  /vault/coordination/drone
+coordination/vault-mcp  ->  /vault/coordination/vault-mcp
+coordination/scripts    ->  /vault/coordination/scripts
+coordination/policies   ->  /vault/coordination/policies
+coordination/tests      ->  /vault/coordination/tests
+```
+
+**Why `.git/modules` mounts to `/.git/modules`:** Fixture worktree symlinks resolve to
+absolute submodule paths outside `/vault/`. The container's git machinery follows these
+symlinks, so `.git/modules` must be at the container root level.
+
+### Environment Variables
+
+| Variable | Value | Purpose |
+|----------|-------|---------|
+| `FIXTURE_VAULT_PATH` | `.worktrees/e2e-fixture` | Fixture worktree path |
+| `VAULT_STATE_DIR` | Isolated path | Prevents shared `embeddings.db` deadlock (SQLITE_BUSY) |
+| `DRONE_PORT` | 3837 | Test drone port |
+| `MCP_TEST_PORT` | 3938 | Test vault-mcp port |
+| `PG_TEST_PORT` | 5433 | Test postgres port |
+
+### Commands
+
+| Command | Description |
+|---------|-------------|
+| `pnpm docker:test` | Start test containers |
+| `pnpm docker:test:down` | Stop and remove test containers |
+| `pnpm test:fixtures` | Run all fixtures against fixture worktree |
+| `pnpm test:fixtures:ci` | CI mode with regression gating |
+
+## Fixture Worktree
+
+### Structure
+
+The fixture worktree at `.worktrees/e2e-fixture/` is a minimal PARA skeleton:
+
+| Property | Value |
+|----------|-------|
+| Branch | `e2e-fixture` (orphan) |
+| Path | `.worktrees/e2e-fixture/` |
+| Content | 11 PARA dirs (`00_Inbox` through `90_Archive`) |
+| Seed files | ~5 markdown files (minimal content) |
+| Submodule symlinks | `coordination/drone`, `vault-mcp`, `scripts`, `policies`, `tests`, hooks, plugins |
+| Environment | `.env.test` (FIXTURE_VAULT_PATH, postgres-test DSN, VAULT_STATE_DIR) |
+
+The fixture worktree is gitignored (`.worktrees/`). It is created by `run-fixtures.js`
+if not present, or can be scaffolded manually.
+
+### Fixture Runner Batch Execution Model
+
+The fixture runner (`coordination/tests/run-fixtures.js`) executes fixtures sequentially
+with cross-fixture Jest batching for performance:
+
+1. **Scan** — discover all `*.fixture.md` files in `coordination/tests/fixtures/`
+2. **Parse** — extract frontmatter, resolve source test files
+3. **Dependency check** — skip fixtures whose service dependencies are unavailable
+4. **Batch** — group consecutive same-runtime fixtures into single process invocations
+5. **Execute** — `spawnAndWait()` with no timeout (hangs are bugs, not timeouts)
+6. **Report** — write `baseline-report.json` with per-fixture pass/fail/skip
+
+### Lifecycle (Manual Fixtures)
+
+For custom fixture worktrees outside the standard runner:
 
 ```bash
-# Create isolated worktree for test fixtures
+# Create isolated worktree
 git worktree add .worktrees/test-fixtures -b test/fixture-run-$(date +%s) --no-checkout
-```
 
-### Phase 2: Populate
+# Populate with fixture data, verify, run tests...
 
-Copy fixture data from the fixture.md spec into the worktree. Only copy declared files —
-never the full vault.
-
-```javascript
-function populateFixture(worktreePath, fixtureSpec) {
-  for (const file of fixtureSpec.files) {
-    const destPath = join(worktreePath, file.path);
-    mkdirSync(dirname(destPath), { recursive: true });
-    // Write content with frontmatter
-    const content = `---\n${stringifyYaml(file.frontmatter)}\n---\n\n${file.body || ''}`;
-    writeFileSync(destPath, content);
-  }
-}
-```
-
-### Phase 3: Verify Preconditions
-
-```javascript
-function verifyPreconditions(fixtureSpec, worktreePath) {
-  // Check all declared files exist
-  for (const file of fixtureSpec.files) {
-    assert.ok(existsSync(join(worktreePath, file.path)),
-      `Fixture file missing: ${file.path}`);
-  }
-  // Check services are healthy
-  for (const dep of fixtureSpec.dependencies) {
-    // Uses readiness utilities from coordination/tests/helpers/
-    await waitForHealthy(dep);
-  }
-}
-```
-
-### Phase 4: Teardown
-
-```bash
-# Remove worktree and branch after test
+# Teardown
 git worktree remove .worktrees/test-fixtures --force
 git branch -D test/fixture-run-*
 ```
@@ -336,9 +378,10 @@ describe('dashboard render', () => {
 
 ## Metadata
 
-**Last Updated:** 2026-04-02
-**Version:** 1.0.0
+**Last Updated:** 2026-04-12
+**Version:** 1.4.0
 **Author:** Christian Kusmanow / Claude
 **Scope:** Vault testing operations within Docker containers
 **Changelog:**
+- v1.4.0: Rewrote fixture worktree section with S233 test environment architecture (docker-compose.test.yml, PARA skeleton, mount structure, env vars, batch execution model)
 - v1.0.0: Initial release — PARA fixture structure, frontmatter assertions, worktree lifecycle, test patterns
