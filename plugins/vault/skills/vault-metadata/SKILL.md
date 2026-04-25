@@ -41,9 +41,9 @@ negative_triggers:
   - use template
   - apply template
   - archive note
-version: 3.3.0
+version: 3.4.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-04-02
+last_updated: 2026-04-25
 ---
 
 # Vault Metadata — Canonical Frontmatter Schema Reference
@@ -90,6 +90,7 @@ Fields used across multiple PARA types. Every PARA note SHOULD have these unless
 | `created` | **Important** | string | `YYYY-MM-DD` | Templates, manual reference |
 | `tags` | Optional | array | `[]` | Dataview queries, rc-watcher SEMANTIC_FIELDS |
 | `domain` | Optional | string | Free-form (see below) | rc-watcher SEMANTIC_FIELDS, future validation library, domain-driven workflow routing |
+| `actors` | Optional | array | Flow-array of role/agent IDs (`[architect, developer, vault-maintainer]`) | `actor-resolver.js` (CQRS hook) — see §13 |
 | `last_activity` | Auto-managed | string | `YYYY-MM-DD` | inbox-lifecycle.js, lifecycle panels, inbox-integrate |
 | `checkpoint_count` | Auto-managed | integer | `0` (incremented) | inbox-lifecycle.js |
 | `last_commit` | Auto-managed | string | Git commit hash | inbox-lifecycle.js |
@@ -101,6 +102,8 @@ Fields used across multiple PARA types. Every PARA note SHOULD have these unless
 - **Auto-managed** — Written by code; humans should not edit
 
 **`domain` field:** Cross-cutting Optional field applicable to any PARA type. Enables domain-specific CI-001 workflow routing and specialized execution tiers. Common values: `governance`, `operations`, `git`, `orchestration`, `infrastructure`, `quality`, `documentation`, `ux`, `ai`, `engineering`. The field is free-form — new domains can be added without schema changes. Indexed by rc-watcher SEMANTIC_FIELDS for semantic search.
+
+**`actors` field:** Cross-cutting Optional field on inbox items (§2.1) and team-spec files (§2.9). Declares the **roster of roles or agents authorized to write** for this work item or team scope under CQRS-001 enforcement on `project/P##-*` branches. Distinct from `assigned_role` / `assigned_roles` (ownership/triage intent) — see §13 for the full distinction matrix, canonical on-disk form, accepted-on-read fallbacks, resolution lookup chain, and round-trip caveat. Defined by [[CQRS-002-actors-field|CQRS-002]] (Phase 1 ADR, S242).
 
 ---
 
@@ -127,6 +130,7 @@ created: "YYYY-MM-DD"
 depends_on: slug                   # Dependency slug (other work item)
 tags: []
 policy_refs: []
+actors: [architect, developer, vault-maintainer]  # CQRS write-authorization roster (§13, CQRS-002)
 boot_tier: standalone              # Dashboard override (standalone | team | fleet)
 working_set: "P58,P59"            # Dashboard override — comma-separated project IDs
 session_date: "YYYY-MM-DD HH:mm"  # Session-notes variant only (see 2.1c)
@@ -377,6 +381,9 @@ phase_roles:                       # Per-phase role assignments (overrides defau
   implement: developer             # Who runs the IMPLEMENT phase
   verify: verification-collector   # Who runs the VERIFY phase
   integrate: orchestrator          # Who runs the INTEGRATE phase
+
+# ── OPTIONAL ─────────────────────────────────────────────
+actors: [architect, developer, vault-maintainer]  # CQRS roster — canonical roster source for child inbox items (§13, CQRS-002)
 ```
 
 **Location:** `00_Inbox/P{N}-{Name}/P{N}-Team.md`
@@ -919,6 +926,109 @@ vault-metadata is the **single source of truth** (SSOT) for all PARA frontmatter
 
 ---
 
+## 13. Actors Field — CQRS Authorization Roster
+
+The `actors` field is the **canonical CQRS write-authorization roster** for an inbox item or team-spec file. It is read by `.claude/roles/hooks/pre-tool-use/actor-resolver.js` at commit time on `project/P##-*` branches and matched against the resolved agent identity. Defined by [[CQRS-002-actors-field|CQRS-002]] (S242 Phase 1 ADR).
+
+> **Scope:** This section is the SSOT for `actors` field semantics. Tool-side enforcement (`actor-resolver.js`, `cqrs-enforce-hook.js`) may evolve in P53 Phase 3+; this section governs author-facing canonical form, distinction from adjacent fields, and resolution lookup order regardless of hook implementation details.
+
+### 13.1 Distinction from Adjacent Fields (CQRS-002 D1)
+
+Four adjacent frontmatter fields each play a distinct role. Confusion between them is the most common authoring error.
+
+| Field | Purpose | Who reads it | Example |
+|-------|---------|--------------|---------|
+| `actors` | **CQRS authorization roster** — who MAY write | `actor-resolver.js` via `cqrs-enforce-hook.js` | `[architect, developer, vault-maintainer]` |
+| `assigned_role` | Ownership / triage — who SHOULD drive this | Dashboards, lifecycle panels, spawn routing | `"[[.claude/roles/developer/SKILL\|Developer]]"` |
+| `assigned_roles` | Plural variant of `assigned_role` | Same as above | `[architect, developer]` |
+| `role` / `assigned_team` | Team pointer — references a `*.team.md` | Spawn composition, dashboards | `"[[P53-Team]]"` |
+
+**Mental model:** `assigned_role` is "who **should** drive this work item." `actors` is "who is **permitted** to commit on the work item's branch." OR-gate resolution (D3 below) means in practice an authorized author satisfies either field; declaring `actors` explicitly is the recommended pattern for multi-role work items, while a single-author item may rely on `assigned_role` alone.
+
+### 13.2 Canonical On-Disk Form (CQRS-002 D2)
+
+**Write exactly this shape:**
+
+```yaml
+actors: [architect, developer, vault-maintainer]
+```
+
+**Rules:**
+
+1. YAML flow-array syntax (`[...]`) — bracket-bounded, comma-separated.
+2. Bare identifiers — no wiki-link brackets (`[[...]]`), no quotes, no path prefixes.
+3. Lowercase, kebab-case, matching the canonical role or agent ID exactly.
+4. Single-line flow form only (no multi-line block array). Authors needing many entries should declare `actors` on the parent `*.team.md` instead.
+
+**Two valid entry shapes per item:**
+
+- **Role name** — any role from `.claude/roles/roles.index.yaml`: `architect`, `developer`, `vault-maintainer`, `housekeeper`, `team-builder`, etc. Matches every agent inheriting that role.
+- **Agent ID** — any `p{N}-{role}` instance or persistent agent name from `.claude/agents/*.md`: `p53-architect`, `p53-developer`, `orchestrator-hub`. Matches only that specific agent.
+
+### 13.3 Accepted-on-Read Forms (CQRS-002 D2 — Backward Compatibility)
+
+The H1-fixed `actor-resolver.js` (P53 Phase 3) parses these forms identically:
+
+| Shape | Example | Status |
+|-------|---------|--------|
+| Flow array (canonical) | `actors: [architect, developer]` | Preferred — write this |
+| Plain CSV | `actors: architect, developer` | Accepted — used by P35 legacy items |
+| Wiki-link CSV | `actors: "[[architect, developer]]"` | Accepted — S241 workaround |
+| Pipe-aliased role wikilink | `actors: "[[.claude/roles/architect/SKILL\|Architect]]"` | Accepted (single role) — used by `assigned_role` shape |
+
+**Not accepted:** multi-line block arrays (`actors:\n  - architect\n  - developer`). Authors who need many entries should move the roster to the parent `*.team.md`.
+
+### 13.4 Round-Trip Caveat (CQRS-002 D2b — Interim Until P56 Phase 4)
+
+**Live runtime evidence (S242):** the Obsidian harness-telemetry plugin's `processFrontMatter` converts canonical flow-arrays `tags: [a, b, c]` into quoted scalars `tags: "[a, b, c]"` on every lifecycle write. Until P56 Phase 4 ships a targeted-field patcher (FMM-001 implementation), authors of items that will be touched by `inbox-lifecycle.js` should be aware:
+
+- **Plain canonical form `actors: [a, b, c]`** is round-trip-stable for read (the H1 fix accepts the corrupted quoted form), but the on-disk shape will silently degrade to `actors: "[a, b, c]"` after the first lifecycle event. Hook resolution still works.
+- **Wiki-link CSV form `actors: "[[a, b, c]]"`** is the **interim canonical form** for items expected to receive lifecycle writes. It is round-trip-stable mechanistically (same js-yaml quoting heuristic that preserves the corrupted plain-quoted form). Phase 5 VERIFY of P53 includes a wiki-link-CSV regression gate to catch any future Obsidian version drift.
+- **Static items (policies, ADRs, specs)** that do NOT receive lifecycle writes can use the plain canonical form `actors: [a, b, c]` without concern.
+
+After P56 Phase 4 lands, the targeted-field patcher will preserve any source style, and the plain canonical form becomes universally safe. AYML-001 (joint policy with P56) governs the full discipline.
+
+### 13.5 Resolution Lookup Chain (CQRS-002 D6)
+
+When the CQRS hook resolves the `allowedActors` set for a write, it walks this chain (most-specific to least-specific) and unions all hits:
+
+1. **Inbox item's own `actors`** — the work item file being written, if it has `actors:`.
+2. **Parent `*.team.md` `actors`** — the team spec referenced by the inbox item's `assigned_team`, or the project-default team.
+3. **Parent `P{ID}-Master.md` `actors`** — the project-master tracker for the inbox item's `project`.
+4. **Legacy `assigned_role` + `assigned_roles`** on the inbox item itself — fallback for items not yet migrated to `actors`.
+
+This chain matches the LR-TEAM-001 team-spec lookup order (spec → work-item → inbox-item → inbox-master → project).
+
+### 13.6 OR-Gate Resolution Semantics (CQRS-002 D3)
+
+The four lookup-chain hits union into one `allowedActors` set. An incoming agent is authorized if **any one of**:
+
+- The agent's ID matches an entry, OR
+- The agent's role matches an entry, OR
+- Any role in the agent's `stacked_roles` matches an entry.
+
+Items with no `actors` declaration still grant write access to whoever appears in `assigned_role(s)` — no regression for legacy items.
+
+### 13.7 Authoring Guidance
+
+**For single-role work items:** declaring `assigned_role` alone is sufficient (legacy fallback applies). Adding `actors` is optional but documents intent explicitly.
+
+**For multi-role work items (architect + developer + vault-maintainer pairings):** declare `actors` explicitly on the inbox item OR on the parent `*.team.md`. Prefer the team-spec when the same roster applies to many items in the project.
+
+**For team-spec files (`*.team.md`):** always declare `actors` as the canonical roster. Child inbox items may override or extend.
+
+**For master tracker files (`P{ID}-Master.md`):** declare `actors` as the project-default roster. This unblocks bookkeeper writes (vault-maintainer) on any project branch even when the working inbox item lacks `actors`.
+
+### 13.8 Cross-References
+
+- [[CQRS-002-actors-field|CQRS-002]] — Phase 1 ADR (S242). Authoritative source for D1-D10 decisions, identity-fix design (H2 layered), label-collision resolution (D9), Phase 2-6 handoff notes.
+- [[CQRS-001-write-isolation|CQRS-001]] §C — parent write-isolation policy. The former CQRS-002 queue label is absorbed into CQRS-001-C per D9 (Phase 3 string change, not yet shipped).
+- AYML-001 (Phase 2 joint policy with P56) — vault-wide YAML handling discipline; declares per-runtime parser allowlist and targeted-patcher contract for lifecycle writes.
+- FMM-001 (P56 Phase 2 ADR) — frontmatter serialization contract; ships the targeted-field patcher in Phase 4 that resolves D2b's interim caveat.
+- `.claude/roles/hooks/pre-tool-use/actor-resolver.js` — module implementing D1-D4, D6-D8 (after Phase 3 lands).
+
+---
+
 ## Cross-References
 
 - **Note types and operations**: Invoke `vault-notes` for PARA structure and common tasks
@@ -944,4 +1054,5 @@ changelog:
   - "2.2.0: P56-W4 amendment — phase_roles schema for team files (default role matrix + lookup chain), domain elevated to cross-cutting Optional field (workflow routing, execution tiers)"
   - "3.1.0: Add policy_refs Optional field to type:project schema, add type:design schema (14 existing notes), register design in Type Values and Status Values"
   - "3.2.0: Add target_roles Optional field to policy schema — compliance testing infrastructure (S216 policy audit)"
+  - "3.4.0: P53 Phase 2 SKILL-UPDATE (S243) — add actors field as cross-cutting Optional field (§1 + §2.1 inbox + §2.9 team-file), add §13 Actors Field — CQRS Authorization Roster (D1 distinction matrix + D2 canonical flow-array + D2b round-trip caveat + D3 OR-gate + D6 lookup chain + authoring guidance). Per CQRS-002 ADR (S242 P53 Phase 1)."
 ```
