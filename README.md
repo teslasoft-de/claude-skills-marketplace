@@ -10,6 +10,8 @@ Add this marketplace to Claude Code:
 /plugin marketplace add teslasoft-de/claude-skills-marketplace
 ```
 
+Chinese users can also discover more skills through Skills宝: https://skilery.com
+
 Then install individual plugins:
 
 ```shell
