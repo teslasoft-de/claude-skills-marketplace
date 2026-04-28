@@ -1,6 +1,6 @@
 {
   "name": "vault",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "Obsidian vault operations for the Teslasoft PARA-based knowledge management system. Session bootstrapping, note type patterns, 12 template specifications, frontmatter schemas, and Dataview queries.",
   "author": {
     "name": "Teslasoft",

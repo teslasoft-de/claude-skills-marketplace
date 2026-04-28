@@ -41,9 +41,9 @@ negative_triggers:
   - use template
   - apply template
   - archive note
-version: 3.4.0
-author: Christian Kusmanow / Claude
-last_updated: 2026-04-25
+version: 3.5.0
+author: Christian Kusmanow / Junie
+last_updated: 2026-04-26
 ---
 
 # Vault Metadata — Canonical Frontmatter Schema Reference
@@ -94,6 +94,12 @@ Fields used across multiple PARA types. Every PARA note SHOULD have these unless
 | `last_activity` | Auto-managed | string | `YYYY-MM-DD` | inbox-lifecycle.js, lifecycle panels, inbox-integrate |
 | `checkpoint_count` | Auto-managed | integer | `0` (incremented) | inbox-lifecycle.js |
 | `last_commit` | Auto-managed | string | Git commit hash | inbox-lifecycle.js |
+| `applies_policies` | Optional | array | `[LR-VOP-001, ...]` | VCA (P67) policy aggregation |
+| `relevant_tools` | Optional | array | `[Read, Write, ...]` | VCA (P67) tool-chain context |
+| `process_chain` | Optional | string | "Pattern Name" | VCA (P67) workflow routing |
+| `related_skills` | Optional | array | `[vault-metadata, ...]` | VCA (P67) skill-context injection |
+| `enrichments_disabled` | Optional | array | `[test_cli_help, ...]` | HET (P66) opt-out |
+| `vca_disabled` | Optional | array | `[policy_aggregation, ...]` | VCA (P67) opt-out |
 
 **Classification legend:**
 - **Required** — Must be present; consumers break without it
@@ -124,7 +130,7 @@ priority: normal                   # urgent-important | important | urgent | nor
 execution_mode: parallel-session   # parallel-session | single-session | async
 assigned_role: "[[.claude/roles/developer/SKILL|Developer]]"  # Valid role from roles.index.yaml
 assigned_team: "[[P58-Team]]"      # Link to P{id}-Team.md
-phase: collect                     # collect | analyze | implement | verify | integrate
+phase: collect                     # collect | analyze | implement | verify | integrate | archive
 created: "YYYY-MM-DD"
 # ── OPTIONAL ─────────────────────────────────────────────
 depends_on: slug                   # Dependency slug (other work item)
@@ -135,6 +141,8 @@ boot_tier: standalone              # Dashboard override (standalone | team | fle
 working_set: "P58,P59"            # Dashboard override — comma-separated project IDs
 session_date: "YYYY-MM-DD HH:mm"  # Session-notes variant only (see 2.1c)
 branch: project/P##-name          # Session-notes variant only (see 2.1c)
+auto_pilot_disabled: "false"       # CLAP (P68) opt-out
+priority_weight: 1.0              # CLAP (P68) priority weighting
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
 last_activity: "YYYY-MM-DD"          # inbox-lifecycle.js
@@ -146,6 +154,10 @@ completed_date: "YYYY-MM-DD"         # Set on completion
 commits: "hash1,hash2"            # Filled on completion
 blocked: "true"                     # Toggled by panel
 gate_status: null                  # PASS | WARN | BLOCK
+phase_advanced_at: "ISO"           # CLAP (P68) advancement timestamp
+phase_advanced_by: agent-id        # CLAP (P68) advancer ID
+phase_blocked_by: "reason"         # CLAP (P68) blocking reason
+phase_dispatch_in_flight: agent-id # CLAP (P68) idempotency lock
 ```
 
 ### 2.1b Inbox (GTD Quick-Capture — Model A)
@@ -356,7 +368,7 @@ created: "YYYY-MM-DD"
 last_activity: "YYYY-MM-DD"
 checkpoint_count: 0
 last_commit: hash
-phase: collect                     # collect | analyze | implement | verify | integrate
+phase: collect                     # collect | analyze | implement | verify | integrate | archive
 blocked: "false"
 priority: normal                   # urgent-important | important | urgent | normal
 tags: []
@@ -1055,4 +1067,5 @@ changelog:
   - "3.1.0: Add policy_refs Optional field to type:project schema, add type:design schema (14 existing notes), register design in Type Values and Status Values"
   - "3.2.0: Add target_roles Optional field to policy schema — compliance testing infrastructure (S216 policy audit)"
   - "3.4.0: P53 Phase 2 SKILL-UPDATE (S243) — add actors field as cross-cutting Optional field (§1 + §2.1 inbox + §2.9 team-file), add §13 Actors Field — CQRS Authorization Roster (D1 distinction matrix + D2 canonical flow-array + D2b round-trip caveat + D3 OR-gate + D6 lookup chain + authoring guidance). Per CQRS-002 ADR (S242 P53 Phase 1)."
+  - "3.5.0: S244 Critical Cross-Cutting Blockers fix — add enrichments_disabled (P66), vca_disabled + applies_policies + relevant_tools + process_chain + related_skills (P67), phase_advanced_at + phase_advanced_by + phase_blocked_by + auto_pilot_disabled + priority_weight + phase_dispatch_in_flight (P68). Collapse canonical_phase into phase. Add 'archive' value to phase enum."
 ```
