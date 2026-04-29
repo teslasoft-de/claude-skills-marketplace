@@ -1,0 +1,33 @@
+{
+  "dxt_version": "0.1",
+  "name": "skill-design",
+  "version": "1.4.0",
+  "description": "Design new agent skills using the 10-step Skill Design Loop (SDL). Includes plugin version management tooling (sync, bump, check, status) for all Claude Code marketplace plugins.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "skills": [
+    {
+      "name": "heuristic-template",
+      "description": "Design iterative document-generation pipelines with rubric-based evaluation. Use when setting up AI-driven content production with quality gates, heuristic evaluation, and revision loops. Applies the Principle of Least Action to minimize iteration cost while maximizing quality.",
+      "file": "skills/heuristic-template/SKILL.md"
+    },
+    {
+      "name": "skill-design",
+      "description": "Design new agent skills using the 10-step Skill Design Loop (SDL). Use when creating reusable, portable agent capabilities with progressive disclosure, VOI-driven uncertainty management, and security hardening.",
+      "file": "skills/skill-design/SKILL.md"
+    }
+  ],
+  "keywords": [
+    "skill-design",
+    "agent-skills",
+    "skill-development",
+    "progressive-disclosure",
+    "voi",
+    "plugin-version",
+    "version-sync",
+    "sdl"
+  ],
+  "license": "MIT"
+}

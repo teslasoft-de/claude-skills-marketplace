@@ -1,0 +1,40 @@
+{
+  "dxt_version": "0.1",
+  "name": "jarvis",
+  "version": "1.0.0",
+  "description": "AI assistant layer for the Teslasoft harness. Reads pre-collected state from the Drone sidecar, surfaces alerts, answers ad-hoc queries, and replaces manual data collection in dashboard workflows.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "skills": [
+    {
+      "name": "jarvis",
+      "description": "AI assistant layer for the Teslasoft harness. Reads pre-collected state from the Drone sidecar, surfaces alerts, answers ad-hoc queries, and provides instant dashboard data.",
+      "file": "skills/jarvis/SKILL.md"
+    }
+  ],
+  "keywords": [
+    "/jarvis",
+    "/jarvis status",
+    "/jarvis alerts",
+    "/jarvis query",
+    "/jarvis collect",
+    "/jarvis health",
+    "/jarvis dashboard",
+    "/jarvis monitor",
+    "/jarvis policies",
+    "/jarvis reviews",
+    "/jarvis process",
+    "jarvis",
+    "monitoring",
+    "alerts",
+    "dashboard",
+    "telemetry",
+    "drone",
+    "state",
+    "harness",
+    "orchestration"
+  ],
+  "license": "MIT"
+}

@@ -5,6 +5,8 @@ description: |
   Entry point for UX projects spanning multiple areas. Routes to specialized skills based on task requirements.
   Use for: UX design, user experience, UX project, design process, UX workflow, full UX cycle, end-to-end UX,
   UX competencies, which UX skill, UX help, coordinate UX disciplines, UX team handoffs.
+version: 1.0.0
+last_updated: 2026-04-29
 ---
 
 # UX Orchestration

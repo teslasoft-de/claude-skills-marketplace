@@ -1,0 +1,52 @@
+{
+  "dxt_version": "0.1",
+  "name": "ux",
+  "version": "1.0.0",
+  "description": "UX design skills: research, information architecture, interaction design, visual design, and strategy. Orchestrates user experience work across all competency areas.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "skills": [
+    {
+      "name": "information-architecture",
+      "description": "Design information structures, navigation systems, and content organization. Use for sitemaps, taxonomies, navigation patterns, content modeling, and findability optimization. Keywords: IA, sitemap, taxonomy, navigation, content model, card sorting, tree testing, headless CMS, faceted navigation, labeling system, content organization.",
+      "file": "skills/information-architecture/SKILL.md"
+    },
+    {
+      "name": "interaction-design",
+      "description": "Design user interactions, flows, and interface behaviors. Use for wireframes, prototypes, micro-interactions, user flows, state machines, affordance design, and usability reviews. Covers IxD principles, Nielsen heuristics, Fitts's Law, Hick's Law, and emerging paradigms (spatial, conversational, gesture-based interfaces). Keywords: IxD, wireframe, prototype, user flow, micro-interaction, UI state diagram, screen flow, clickable prototype, interaction pattern.",
+      "file": "skills/interaction-design/SKILL.md"
+    },
+    {
+      "name": "orchestration",
+      "description": "Orchestrate UX design work across research, architecture, interaction, visual, and strategy competencies. Entry point for UX projects spanning multiple areas. Routes to specialized skills based on task requirements. Use for: UX design, user experience, UX project, design process, UX workflow, full UX cycle, end-to-end UX, UX competencies, which UX skill, UX help, coordinate UX disciplines, UX team handoffs.",
+      "file": "skills/orchestration/SKILL.md"
+    },
+    {
+      "name": "research",
+      "description": "Guide UX research activities from planning through synthesis. Use for user research, usability testing, interviews, surveys, card sorting, and research synthesis. Includes AI-assisted research methods, synthetic users, continuous discovery, and ResearchOps practices. (ux|research)",
+      "file": "skills/research/SKILL.md"
+    },
+    {
+      "name": "strategy",
+      "description": "Develop UX strategy, metrics, and organizational alignment. Use for UX vision, roadmaps, maturity assessment, DesignOps, HEART/CASTLE metrics, north star metric, experience canvas, UX OKRs, UX ROI calculation, stakeholder alignment, agentic UX, and delegative UI patterns.",
+      "file": "skills/strategy/SKILL.md"
+    },
+    {
+      "name": "visual-design",
+      "description": "Create visual designs, design systems, and UI specifications. Use for typography scales, color systems, layout grids, component design, and accessibility compliance. Covers OKLCH color spaces, variable fonts, fluid typography, design tokens (W3C DTCG), and Atomic Design methodology. Keywords: UI design, color palette, design tokens, WCAG contrast, component library.",
+      "file": "skills/visual-design/SKILL.md"
+    }
+  ],
+  "keywords": [
+    "ux",
+    "design",
+    "research",
+    "information-architecture",
+    "interaction-design",
+    "visual-design",
+    "strategy"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,82 @@
+{
+  "dxt_version": "0.1",
+  "name": "idea",
+  "version": "1.0.0",
+  "description": "Complete IntelliJ IDEA integration for Claude agents. MCP server integration (mcp-tools), worker operations (changelist management, module sync, config backups), and orchestration workflows (maintenance cycles, project onboarding, vault structure sync).",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "skills": [
+    {
+      "name": "changelist-mgmt",
+      "description": "Organize IntelliJ IDEA changelists by project/task ID (P1-P24) and PARA structure. Creates named changelists with pre-filled commit messages, generates structured conventional commits, and integrates with collab skill for IDE context awareness.",
+      "file": "skills/changelist-mgmt/SKILL.md"
+    },
+    {
+      "name": "config-backup",
+      "description": "Create and restore rolling backups of IntelliJ IDEA configuration. Manages timestamped ZIP backups with XML-tracked log for easy restoration by ID.",
+      "file": "skills/config-backup/SKILL.md"
+    },
+    {
+      "name": "idea-tools",
+      "description": "Advanced IntelliJ IDEA automation suite: changelist management with project/PARA organization, module synchronization with Git submodules, and rolling configuration backups. Integrates with collab skill for IDE context awareness. Keywords: idea, intellij, jetbrains, changelist, module-sync, backup, automation.",
+      "file": "skills/idea-tools/SKILL.md"
+    },
+    {
+      "name": "maintenance-cycle",
+      "description": "Automated IDEA maintenance workflow: backup, sync, scope generation, verify, and report. Orchestrates idea-tools skills for comprehensive maintenance.",
+      "file": "skills/maintenance-cycle/SKILL.md"
+    },
+    {
+      "name": "mcp-tools",
+      "description": "Control IntelliJ IDEA through MCP server. File operations, editor control, run configs, VCS status, debugging, scopes, file colors. Use when working with JetBrains IDEs, running tests from IDE, managing project structure, or configuring file scopes. Keywords: idea, intellij, jetbrains, ide, mcp, scopes, file colors.",
+      "file": "skills/mcp-tools/SKILL.md"
+    },
+    {
+      "name": "module-sync",
+      "description": "Synchronize IntelliJ IDEA modules with Git submodules and PARA folders. Discovers submodules recursively, filters by remote host (GitHub/GitLab), and configures Java-free view with auto-grouping.",
+      "file": "skills/module-sync/SKILL.md"
+    },
+    {
+      "name": "project-onboarding",
+      "description": "New project IDEA setup workflow: discover structure, create modules, configure groups, create scopes, setup changelists, create backup.",
+      "file": "skills/project-onboarding/SKILL.md"
+    },
+    {
+      "name": "vault-structure-sync",
+      "description": "PARA-specific IDEA synchronization for Obsidian vault projects. Scans PARA folders (00-90), registers as modules, creates category-based scopes.",
+      "file": "skills/vault-structure-sync/SKILL.md"
+    }
+  ],
+  "keywords": [
+    "/idea",
+    "/idea sync-modules",
+    "/idea backup",
+    "/idea changelist",
+    "/idea maintenance",
+    "/idea onboard",
+    "/idea vault-sync",
+    "idea",
+    "intellij",
+    "jetbrains",
+    "ide",
+    "mcp",
+    "editor",
+    "vcs",
+    "debugging",
+    "changelist",
+    "module-sync",
+    "backup",
+    "automation",
+    "scopes",
+    "file-colors",
+    "maintenance",
+    "onboarding",
+    "PARA",
+    "vault",
+    "orchestration",
+    "workflow"
+  ],
+  "license": "MIT"
+}

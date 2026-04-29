@@ -4,6 +4,8 @@ description: |
   Develop UX strategy, metrics, and organizational alignment. Use for UX vision, roadmaps,
   maturity assessment, DesignOps, HEART/CASTLE metrics, north star metric, experience canvas,
   UX OKRs, UX ROI calculation, stakeholder alignment, agentic UX, and delegative UI patterns.
+version: 1.0.0
+last_updated: 2026-04-29
 ---
 
 # UX Strategy

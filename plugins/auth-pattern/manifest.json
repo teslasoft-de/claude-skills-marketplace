@@ -1,0 +1,27 @@
+{
+  "dxt_version": "0.1",
+  "name": "auth-pattern",
+  "version": "1.0.0",
+  "description": "Scaffold enterprise authentication and authorization patterns. Use when implementing JWT auth, role-based access control, realm-based permissions, or session management in web applications.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "skills": [
+    {
+      "name": "auth-pattern",
+      "description": "Scaffold enterprise authentication and authorization patterns. Use when implementing JWT auth, role-based access control, realm-based permissions, or session management in web applications.",
+      "file": "skills/auth-pattern/SKILL.md"
+    }
+  ],
+  "keywords": [
+    "/auth-pattern",
+    "implement authentication",
+    "add authorization",
+    "role-based access",
+    "realm permissions",
+    "JWT authentication",
+    "session management"
+  ],
+  "license": "MIT"
+}

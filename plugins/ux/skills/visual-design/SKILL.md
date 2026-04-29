@@ -6,6 +6,8 @@ description: |
   and accessibility compliance. Covers OKLCH color spaces, variable fonts,
   fluid typography, design tokens (W3C DTCG), and Atomic Design methodology.
   Keywords: UI design, color palette, design tokens, WCAG contrast, component library.
+version: 1.0.0
+last_updated: 2026-04-29
 ---
 
 # Visual Design Skill

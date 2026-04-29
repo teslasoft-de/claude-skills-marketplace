@@ -2,6 +2,8 @@
 name: research
 description: |
   Guide UX research activities from planning through synthesis. Use for user research, usability testing, interviews, surveys, card sorting, and research synthesis. Includes AI-assisted research methods, synthetic users, continuous discovery, and ResearchOps practices. (ux|research)
+version: 1.0.0
+last_updated: 2026-04-29
 ---
 
 # UX Research Skill

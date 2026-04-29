@@ -1,0 +1,32 @@
+{
+  "dxt_version": "0.1",
+  "name": "collab",
+  "version": "2.5.0",
+  "description": "Track collaboration state between Claude sessions using git branches. Enables seamless context switching by persisting progress in feature branches. Use for multi-session work, handoffs, and publishing completed work.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "skills": [
+    {
+      "name": "collab",
+      "description": "Track collaboration state between Claude sessions using git branches. Enables seamless context switching by persisting progress in feature branches. Use for multi-session work, handoffs, and publishing completed work. Keywords: collab, git, branch, session, checkpoint, resume, publish.",
+      "file": "skills/collab/SKILL.md"
+    }
+  ],
+  "keywords": [
+    "/collab",
+    "/collab start",
+    "/collab save",
+    "/collab checkpoint",
+    "/collab publish",
+    "/collab promote",
+    "/collab resume",
+    "/collab list",
+    "/collab status",
+    "/collab abandon",
+    "collaboration workflow",
+    "git branch management"
+  ],
+  "license": "MIT"
+}

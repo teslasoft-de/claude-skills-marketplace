@@ -35,15 +35,18 @@ triggers:
   - session_date
   - policy_refs
   - design schema
+  - token_threshold
+  - context budget
+  - warn urgent emergency
 negative_triggers:
   - create a note
   - PARA structure
   - use template
   - apply template
   - archive note
-version: 3.5.0
+version: 3.6.0
 author: Christian Kusmanow / Junie
-last_updated: 2026-04-26
+last_updated: 2026-04-29
 ---
 
 # Vault Metadata — Canonical Frontmatter Schema Reference
@@ -100,6 +103,7 @@ Fields used across multiple PARA types. Every PARA note SHOULD have these unless
 | `related_skills` | Optional | array | `[vault-metadata, ...]` | VCA (P67) skill-context injection |
 | `enrichments_disabled` | Optional | array | `[test_cli_help, ...]` | HET (P66) opt-out |
 | `vca_disabled` | Optional | array | `[policy_aggregation, ...]` | VCA (P67) opt-out |
+| `token_threshold` | Optional | object | `{warn: 70, urgent: 85, emergency: 95}` (% of model context) | Context-injection hooks (P30-W4 inject-token-warning) — see §14 |
 
 **Classification legend:**
 - **Required** — Must be present; consumers break without it
@@ -110,6 +114,8 @@ Fields used across multiple PARA types. Every PARA note SHOULD have these unless
 **`domain` field:** Cross-cutting Optional field applicable to any PARA type. Enables domain-specific CI-001 workflow routing and specialized execution tiers. Common values: `governance`, `operations`, `git`, `orchestration`, `infrastructure`, `quality`, `documentation`, `ux`, `ai`, `engineering`. The field is free-form — new domains can be added without schema changes. Indexed by rc-watcher SEMANTIC_FIELDS for semantic search.
 
 **`actors` field:** Cross-cutting Optional field on inbox items (§2.1) and team-spec files (§2.9). Declares the **roster of roles or agents authorized to write** for this work item or team scope under CQRS-001 enforcement on `project/P##-*` branches. Distinct from `assigned_role` / `assigned_roles` (ownership/triage intent) — see §13 for the full distinction matrix, canonical on-disk form, accepted-on-read fallbacks, resolution lookup chain, and round-trip caveat. Defined by [[CQRS-002-actors-field|CQRS-002]] (Phase 1 ADR, S242).
+
+**`token_threshold` field:** Cross-cutting Optional object that defines the percentage thresholds at which context-injection hooks emit warnings about agent context-window consumption. Resolves through a five-level precedence chain (inbox-item → project-master → agent profile → role profile → global default). Canonical default is `{warn: 70, urgent: 85, emergency: 95}`. See §14 for full schema, precedence, and partial-override semantics. Consumed by P30-W4 `inject-token-warning` hook and forward-compatible with the INJ-001 context-injection policy.
 
 ---
 
@@ -143,6 +149,10 @@ session_date: "YYYY-MM-DD HH:mm"  # Session-notes variant only (see 2.1c)
 branch: project/P##-name          # Session-notes variant only (see 2.1c)
 auto_pilot_disabled: "false"       # CLAP (P68) opt-out
 priority_weight: 1.0              # CLAP (P68) priority weighting
+token_threshold:                   # Inbox-item override (most specific in precedence — see §14)
+  warn: 70
+  urgent: 85
+  emergency: 95
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
 last_activity: "YYYY-MM-DD"          # inbox-lifecycle.js
@@ -362,6 +372,12 @@ tags: []
 type: project-master
 project: "[[P##-Project-Name]]"
 status: active                     # active | completed
+
+# ── OPTIONAL ─────────────────────────────────────────────
+token_threshold:                   # Project-default override (level 2 in precedence — see §14)
+  warn: 70
+  urgent: 85
+  emergency: 95
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
 created: "YYYY-MM-DD"
@@ -1041,6 +1057,106 @@ Items with no `actors` declaration still grant write access to whoever appears i
 
 ---
 
+## 14. Token Threshold Schema (`token_threshold`)
+
+The `token_threshold` field defines the **percentage thresholds of an agent's model context-window** at which context-injection hooks (P30-W4 `inject-token-warning` and downstream consumers) emit warnings. It is a cross-cutting Optional field — declarable on inbox items, project-master trackers, agent profiles, role profiles, and as a global default — that resolves through a five-level precedence chain.
+
+### 14.1 Canonical Schema
+
+```yaml
+token_threshold:
+  warn: 70       # int 0-100, percentage of model context limit
+  urgent: 85    # int 0-100
+  emergency: 95 # int 0-100
+```
+
+**Rules:**
+
+1. YAML mapping with three integer keys: `warn`, `urgent`, `emergency`.
+2. Each value is an integer in `[0, 100]` representing a percentage of the agent's model context window (resolved from `.claude/models.yaml`).
+3. Ordering invariant: `warn ≤ urgent ≤ emergency`. Hooks that detect a violation log a WARN and fall back to the next-precedence-level value for the offending key.
+4. Block-style mapping (`key: value` on separate lines) is canonical. Flow style (`{warn: 70, urgent: 85, emergency: 95}`) is accepted on read but not preferred — block form survives YAML round-trip without quoting drift.
+5. Partial overrides are allowed — see §14.4.
+
+### 14.2 Where to Set
+
+The field can be declared at any of five levels. The canonical home depends on scope.
+
+| Level | Location | Use when |
+|-------|----------|----------|
+| **Inbox item** (most specific) | `00_Inbox/P{XX}-Pipeline/p{XX}-w{N}-*.md` frontmatter | This particular work item is unusually long-running or context-heavy and needs different thresholds than its project peers. |
+| **Project master** | `00_Inbox/P{XX}-Pipeline/P{XX}-Master.md` frontmatter | All work items in this project should share thresholds different from the agent / role default (e.g., research-heavy projects raise `warn` to 80). |
+| **Agent profile** | `.claude/agents/{name}.md` frontmatter | A specific agent (e.g., `worker-coordinator` with known tool-output bloat) needs lower thresholds than its role default. |
+| **Role profile** | `.claude/roles/{name}/profile.yaml` | All agents inheriting a role share thresholds (e.g., `architect` role at 75/85/95 because architectural reasoning is bursty). |
+| **Global default** (least specific) | Hardcoded in `inject-token-warning` hook | Vault-wide fallback — `{warn: 70, urgent: 85, emergency: 95}`. |
+
+**Note:** team-spec files (`*.team.md`, §2.9) are NOT a precedence level for `token_threshold`. Token usage is per-agent, not per-team; thresholds attach to agent identity (role / agent / project assignment), not to team membership.
+
+### 14.3 Precedence Resolution
+
+Hooks resolve the effective `token_threshold` for an agent at runtime by walking from most-specific to least-specific and **first-hit-per-key wins**:
+
+1. The agent's currently-claimed inbox item's `token_threshold` (from the work order)
+2. The inbox item's project-master `token_threshold`
+3. The agent's `.claude/agents/{name}.md` frontmatter `token_threshold`
+4. The agent's role's `profile.yaml` `token_threshold`
+5. Hardcoded default `{warn: 70, urgent: 85, emergency: 95}`
+
+Resolution is **per-key**, not per-object — see §14.4. This matches the team-spec lookup pattern in §13.5 (Actors Field) and the `phase_roles` lookup pattern in §2.9 (Team File).
+
+### 14.4 Partial Overrides
+
+A declaration MAY include only the keys it wants to override. Missing keys fall through to the next precedence level for that key alone.
+
+**Example — agent profile lowers only `warn`:**
+
+```yaml
+# .claude/agents/worker-coordinator.md
+token_threshold:
+  warn: 60   # earlier warning because tool-output bloat is well-known
+  # urgent + emergency inherit from role / global
+```
+
+At runtime the resolved threshold for a `worker-coordinator` agent (no inbox-item or project-master override) becomes `{warn: 60, urgent: 85, emergency: 95}`.
+
+**Validation:** if a partial override produces an out-of-order tuple (e.g., agent sets `warn: 90` while a project-master sets `urgent: 85`), the hook logs a WARN and demotes the offending key to the next-lower-precedence value that preserves ordering. Hard `BLOCK` is reserved for invalid types (non-integer, out of `[0, 100]`).
+
+### 14.5 Where Token Limits Come From
+
+The percentages in `token_threshold` are applied to each agent's **model context limit**, not to a fixed token count. Model context limits are the single source of truth in `.claude/models.yaml` (per LR-MDL-002). The hook reads the agent's resolved model and computes:
+
+```
+effective_limit = model.context_tokens
+warn_at         = effective_limit * (token_threshold.warn / 100)
+urgent_at       = effective_limit * (token_threshold.urgent / 100)
+emergency_at    = effective_limit * (token_threshold.emergency / 100)
+```
+
+This means the same `token_threshold: {warn: 70, ...}` produces different absolute warn-at-token-counts for opus (1M ctx) vs. sonnet (200k ctx) vs. haiku — exactly the desired behavior.
+
+### 14.6 Authoring Guidance
+
+**For most work items:** do not declare `token_threshold`. Rely on the role profile or global default. Adding the field everywhere creates noise and dilutes the signal of intentional overrides.
+
+**Declare on the inbox item** when this specific work item is known to consume context atypically (large semantic searches, broad codebase exploration, tool-output bloat).
+
+**Declare on the project master** when the project itself has a different "shape" than its host role (e.g., a documentation project run by `developer` agents wants higher `warn` because reasoning passes are short).
+
+**Declare on the agent profile** when one agent variant differs from its peers (e.g., `worker-coordinator` historically over-consumed; thresholds tuned lower based on observed S247 telemetry).
+
+**Declare on the role profile** when the role itself has a characteristic context-consumption pattern (e.g., `architect` role values longer reasoning chains and tolerates higher `warn`).
+
+**Avoid declaring at multiple levels for the same item** unless you intentionally want partial-override resolution (§14.4). When in doubt, pick the most-specific level that captures the intent and let lower levels remain silent.
+
+### 14.7 Cross-References
+
+- `00_Inbox/P30-Continuous-Improvement-Loop/p30-w4-inject-token-warning-hook.md` — implementation work item (S247 task #23).
+- INJ-001 (forthcoming policy at P30-W2 Phase 5) — context-injection policy that mirrors this schema for hook-side enforcement.
+- LR-MDL-002 — model SSOT at `.claude/models.yaml` (provides per-model `context_tokens`).
+- P25-W20 (cartographer) — token-consumption telemetry that informs threshold tuning.
+
+---
+
 ## Cross-References
 
 - **Note types and operations**: Invoke `vault-notes` for PARA structure and common tasks
@@ -1054,9 +1170,9 @@ Items with no `actors` declaration still grant write access to whoever appears i
 
 ```yaml
 author: Christian Kusmanow / Claude
-version: 3.1.0
-last_updated: "2026-03-24"
-source: P56-W1 canonical schema definitions + P56-W4 gap resolution
+version: 3.6.0
+last_updated: "2026-04-29"
+source: P56-W1 canonical schema definitions + P56-W4 gap resolution + P30-W2/W4 context-injection
 change_surface: Per-type schemas, consumer maps, auto-managed field ownership, file conventions
 extension_points: New PARA types (add to Section 2), new consumers (add to Section 7), new conventions (add to Section 11)
 changelog:
@@ -1068,4 +1184,5 @@ changelog:
   - "3.2.0: Add target_roles Optional field to policy schema — compliance testing infrastructure (S216 policy audit)"
   - "3.4.0: P53 Phase 2 SKILL-UPDATE (S243) — add actors field as cross-cutting Optional field (§1 + §2.1 inbox + §2.9 team-file), add §13 Actors Field — CQRS Authorization Roster (D1 distinction matrix + D2 canonical flow-array + D2b round-trip caveat + D3 OR-gate + D6 lookup chain + authoring guidance). Per CQRS-002 ADR (S242 P53 Phase 1)."
   - "3.5.0: S244 Critical Cross-Cutting Blockers fix — add enrichments_disabled (P66), vca_disabled + applies_policies + relevant_tools + process_chain + related_skills (P67), phase_advanced_at + phase_advanced_by + phase_blocked_by + auto_pilot_disabled + priority_weight + phase_dispatch_in_flight (P68). Collapse canonical_phase into phase. Add 'archive' value to phase enum."
+  - "3.6.0: S247 — token_threshold cross-cutting Optional field (warn/urgent/emergency percentages) added to §1 Shared Base Fields, §2.1 Inbox, §2.9 Project Master. New §14 Token Threshold Schema with 5-level precedence chain (inbox-item > project-master > agent profile > role profile > global default), partial-override semantics, model-context resolution via .claude/models.yaml. Consumers: P30-W4 inject-token-warning hook + INJ-001 policy (forthcoming P30-W2 Phase 5)."
 ```

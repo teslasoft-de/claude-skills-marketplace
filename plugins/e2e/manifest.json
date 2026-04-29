@@ -1,0 +1,38 @@
+{
+  "dxt_version": "0.1",
+  "name": "e2e",
+  "version": "1.4.0",
+  "description": "E2E testing workflow with test-first development rules. Covers new features (test-first), test modifications (progressive testing), and refactoring (iterative testing). Framework-agnostic with Playwright/Cypress/Jest examples.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "skills": [
+    {
+      "name": "e2e",
+      "description": "E2E testing workflow with test-first development rules. Covers new features (test-first), test modifications (progressive testing), and refactoring (iterative testing). Framework-agnostic with Playwright/Cypress/Jest examples. Keywords: e2e, testing, tdd, playwright, cypress.",
+      "file": "skills/e2e/SKILL.md"
+    },
+    {
+      "name": "fixture-management",
+      "description": "Fixture.md parsing, validation, and test orchestration. Provides fixture-to-worktree sync, precondition verification, expected outcome assertion, and test report generation. Use when managing test fixtures, validating fixture specs, or running fixture-driven tests. Keywords: fixture, test management, sync, validation, test report, fixture.md.",
+      "file": "skills/fixture-management/SKILL.md"
+    },
+    {
+      "name": "vault-testing",
+      "description": "PARA fixture knowledge for Obsidian vault testing. Provides minimal test vault structure, frontmatter assertion patterns, fixture worktree lifecycle, and vault-specific test patterns. Use when writing tests that validate vault operations (inbox create, frontmatter parse, policy enforcement, dashboard render). Keywords: vault, testing, fixture, PARA, frontmatter.",
+      "file": "skills/vault-testing/SKILL.md"
+    }
+  ],
+  "keywords": [
+    "e2e",
+    "testing",
+    "tdd",
+    "playwright",
+    "cypress",
+    "jest",
+    "test-first",
+    "agile"
+  ],
+  "license": "MIT"
+}

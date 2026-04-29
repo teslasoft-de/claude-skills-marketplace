@@ -4,6 +4,8 @@ description: |
   Design information structures, navigation systems, and content organization.
   Use for sitemaps, taxonomies, navigation patterns, content modeling, and findability optimization.
   Keywords: IA, sitemap, taxonomy, navigation, content model, card sorting, tree testing, headless CMS, faceted navigation, labeling system, content organization.
+version: 1.0.0
+last_updated: 2026-04-29
 ---
 
 # Information Architecture

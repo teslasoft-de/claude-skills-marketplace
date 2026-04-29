@@ -1,0 +1,55 @@
+{
+  "dxt_version": "0.1",
+  "name": "vault",
+  "version": "3.6.0",
+  "description": "Obsidian vault operations for the Teslasoft PARA-based knowledge management system. Session bootstrapping, note type patterns, 12 template specifications, frontmatter schemas, and Dataview queries.",
+  "author": {
+    "name": "Teslasoft",
+    "email": "contact@teslasoft.de"
+  },
+  "skills": [
+    {
+      "name": "vault-boot",
+      "description": "Load vault context for role sessions (developer, architect, researcher, etc.). Replaces 10+ sequential tool calls with 2 parallel batches. Use at session start or after context recovery. Not for Nikola (/dashboard) or Cowork (/cowork). Includes agent team preparation for orchestration-first workflows and context packet detection for self-contained session handoff.",
+      "file": "skills/vault-boot/SKILL.md"
+    },
+    {
+      "name": "vault-maintainer",
+      "description": "PARA maintenance knowledge — batch discipline, CI-001 loop, inbox lifecycle, archive patterns. Load for vault maintenance capability without role enforcement. Keywords: PARA, maintenance, inbox lifecycle, CI-001, batch, archive, housekeeping, frontmatter, vault hygiene, scan, triage, dispatch, completion gate, NDP-001",
+      "file": "skills/vault-maintainer/SKILL.md"
+    },
+    {
+      "name": "vault-metadata",
+      "description": "Canonical frontmatter schema reference for all PARA types in the Teslasoft Obsidian vault. Defines shared base fields, per-type required/optional/auto-managed schemas, consumer field maps, auto-managed field ownership, and Dataview query patterns. Single source of truth for all metadata conventions — templates, panels, MCP tools, and Drone collectors validate against these definitions. Keywords: frontmatter, metadata, schema, PARA, canonical, status, type, horizon, Dataview, query, repoPath, consumer map, auto-managed, lifecycle panel, FrontmatterManager, assigned_team, spec file, team file, context-packet, prompt, policy, enforcement, domain, session_date, branch, policy_refs, design",
+      "file": "skills/vault-metadata/SKILL.md"
+    },
+    {
+      "name": "vault-notes",
+      "description": "PARA-based vault note operations: folder structure, 7 note types (Goals, Projects, Areas, Resources, Collaborations, Science, Skills), creation/modification workflows, and common tasks. Use when creating, modifying, linking, or archiving vault notes. Keywords: PARA, note type, create note, add project, create goal, archive, link area, add resource, folder structure, working with notes",
+      "file": "skills/vault-notes/SKILL.md"
+    },
+    {
+      "name": "vault-templates",
+      "description": "All 12 Obsidian vault template specifications with key fields, sections, and usage guidelines. Covers Goals, Projects, Areas, Resources, Collab, Science, Skills, Inbox, Archive, CV-Schema, Policy, and Prompt templates. Includes Templater syntax and best practices. Keywords: template, Templater, apply template, use template, template for goal, project template, area template, resource template, create from template",
+      "file": "skills/vault-templates/SKILL.md"
+    }
+  ],
+  "keywords": [
+    "/vault",
+    "vault",
+    "obsidian",
+    "PARA",
+    "boot",
+    "session-start",
+    "notes",
+    "templates",
+    "frontmatter",
+    "metadata",
+    "dataview",
+    "vault-maintainer",
+    "CI-001",
+    "housekeeping",
+    "batch-maintenance"
+  ],
+  "license": "MIT"
+}
