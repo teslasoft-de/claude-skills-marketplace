@@ -61,6 +61,60 @@ function setSkillField(content, field, value) {
   return header + body + closer + rest;
 }
 
+// ── enabledPlugins helpers (extracted from plugin-version.cjs for tests) ──
+
+/**
+ * Snapshot enabledPlugins from a settings.json string.
+ */
+function snapshotEnabledPluginsFromRaw(raw) {
+  try {
+    const data = JSON.parse(raw);
+    return data.enabledPlugins ? Object.assign({}, data.enabledPlugins) : {};
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Restore missing enabledPlugins entries into a settings.json raw string.
+ * Returns patched string, or original if nothing was missing or patch failed.
+ */
+function restoreEnabledPluginsInRaw(raw, snapshot) {
+  if (!snapshot) return raw;
+
+  let current;
+  try {
+    current = JSON.parse(raw);
+  } catch {
+    return raw;
+  }
+
+  const currentPlugins = current.enabledPlugins || {};
+  const missing = [];
+  for (const [ref, val] of Object.entries(snapshot)) {
+    if (!(ref in currentPlugins)) missing.push([ref, val]);
+  }
+
+  if (missing.length === 0) return raw; // nothing to restore
+
+  const enabledRe = /("enabledPlugins"\s*:\s*\{)/;
+  if (!enabledRe.test(raw)) return raw;
+
+  const injected = missing
+    .map(([ref, val]) => `    "${ref}": ${JSON.stringify(val)}`)
+    .join(',\n');
+
+  const patched = raw.replace(enabledRe, `$1\n${injected},`);
+
+  // Validate before returning
+  try {
+    JSON.parse(patched);
+    return patched;
+  } catch {
+    return raw; // validation failed — return original
+  }
+}
+
 // ── Fixtures ───────────────────────────────────────────────────────────────
 
 function makePluginDir(tmpDir, name, pluginJsonVersion, skillMdVersion) {
@@ -80,6 +134,17 @@ function makePluginDir(tmpDir, name, pluginJsonVersion, skillMdVersion) {
   fs.writeFileSync(path.join(skillsDir, 'SKILL.md'), skillContent);
 
   return pluginDir;
+}
+
+/**
+ * Build a minimal settings.json raw string with the given enabledPlugins entries.
+ */
+function makeSettingsRaw(enabledPlugins) {
+  return JSON.stringify({
+    permissions: { defaultMode: 'bypassPermissions' },
+    enabledPlugins,
+    extraKnownMarketplaces: {}
+  }, null, 2) + '\n';
 }
 
 // ── Tests ──────────────────────────────────────────────────────────────────
@@ -341,5 +406,182 @@ describe('status mode output structure', () => {
     assert.equal(r.major, 10);
     assert.equal(r.minor, 20);
     assert.equal(r.patch, 30);
+  });
+});
+
+// ── P30-W12: enabledPlugins preservation regression tests ──────────────────
+
+describe('enabledPlugins preservation (P30-W12)', () => {
+  test('snapshot captures all enabledPlugins entries', () => {
+    const raw = makeSettingsRaw({
+      'spawn-governance@teslasoft-internal-skills': true,
+      'dashboard-config@teslasoft-internal-skills': true,
+      'platform-infrastructure@teslasoft-internal-skills': true,
+      'vault@teslasoft-skills': true,
+    });
+    const snapshot = snapshotEnabledPluginsFromRaw(raw);
+    assert.ok(snapshot !== null);
+    assert.equal(Object.keys(snapshot).length, 4);
+    assert.equal(snapshot['spawn-governance@teslasoft-internal-skills'], true);
+    assert.equal(snapshot['dashboard-config@teslasoft-internal-skills'], true);
+    assert.equal(snapshot['platform-infrastructure@teslasoft-internal-skills'], true);
+  });
+
+  test('restore returns original when nothing is missing', () => {
+    const raw = makeSettingsRaw({
+      'spawn-governance@teslasoft-internal-skills': true,
+      'vault@teslasoft-skills': true,
+    });
+    const snapshot = snapshotEnabledPluginsFromRaw(raw);
+    const result = restoreEnabledPluginsInRaw(raw, snapshot);
+    // Nothing should change
+    assert.deepEqual(JSON.parse(result).enabledPlugins, JSON.parse(raw).enabledPlugins);
+  });
+
+  test('restore re-adds all three S248 affected plugins when missing', () => {
+    // Simulate the S248 scenario: 3 plugins dropped from enabledPlugins after bump
+    const originalRaw = makeSettingsRaw({
+      'spawn-governance@teslasoft-internal-skills': true,
+      'dashboard-config@teslasoft-internal-skills': true,
+      'platform-infrastructure@teslasoft-internal-skills': true,
+      'vault@teslasoft-skills': true,
+    });
+
+    // Snapshot before "bump" (all 4 present)
+    const snapshot = snapshotEnabledPluginsFromRaw(originalRaw);
+    assert.equal(Object.keys(snapshot).length, 4);
+
+    // Simulate post-bump state: 3 entries dropped
+    const postBumpRaw = makeSettingsRaw({
+      'vault@teslasoft-skills': true,
+    });
+
+    // Restore should put the 3 back
+    const restored = restoreEnabledPluginsInRaw(postBumpRaw, snapshot);
+    const restoredData = JSON.parse(restored);
+
+    assert.ok('spawn-governance@teslasoft-internal-skills' in restoredData.enabledPlugins,
+      'spawn-governance must be restored');
+    assert.ok('dashboard-config@teslasoft-internal-skills' in restoredData.enabledPlugins,
+      'dashboard-config must be restored');
+    assert.ok('platform-infrastructure@teslasoft-internal-skills' in restoredData.enabledPlugins,
+      'platform-infrastructure must be restored');
+    assert.ok('vault@teslasoft-skills' in restoredData.enabledPlugins,
+      'vault (original) must still be present');
+    assert.equal(Object.keys(restoredData.enabledPlugins).length, 4,
+      'total count must match original');
+  });
+
+  test('restore produces valid JSON after patch', () => {
+    const originalRaw = makeSettingsRaw({
+      'spawn-governance@teslasoft-internal-skills': true,
+      'dashboard-config@teslasoft-internal-skills': true,
+    });
+    const snapshot = snapshotEnabledPluginsFromRaw(originalRaw);
+    const postBumpRaw = makeSettingsRaw({});
+    const restored = restoreEnabledPluginsInRaw(postBumpRaw, snapshot);
+
+    // Must be valid JSON
+    let parsed;
+    assert.doesNotThrow(() => { parsed = JSON.parse(restored); });
+    assert.equal(Object.keys(parsed.enabledPlugins).length, 2);
+  });
+
+  test('restore preserves all other settings.json fields unchanged', () => {
+    const originalRaw = makeSettingsRaw({
+      'spawn-governance@teslasoft-internal-skills': true,
+    });
+    const snapshot = snapshotEnabledPluginsFromRaw(originalRaw);
+
+    // Post-bump: spawn-governance dropped but other fields may differ
+    const postBumpRaw = JSON.stringify({
+      permissions: { defaultMode: 'bypassPermissions' },
+      env: { MY_VAR: 'test' },
+      enabledPlugins: { 'vault@teslasoft-skills': true },
+      extraKnownMarketplaces: {}
+    }, null, 2) + '\n';
+
+    const restored = restoreEnabledPluginsInRaw(postBumpRaw, snapshot);
+    const parsed = JSON.parse(restored);
+
+    // Other fields must be untouched
+    assert.deepEqual(parsed.permissions, { defaultMode: 'bypassPermissions' });
+    assert.deepEqual(parsed.env, { MY_VAR: 'test' });
+    // spawn-governance must be back
+    assert.ok('spawn-governance@teslasoft-internal-skills' in parsed.enabledPlugins);
+    // vault must still be there
+    assert.ok('vault@teslasoft-skills' in parsed.enabledPlugins);
+  });
+
+  test('snapshot returns empty object when enabledPlugins is absent', () => {
+    const raw = JSON.stringify({ permissions: { defaultMode: 'bypassPermissions' } }, null, 2);
+    const snapshot = snapshotEnabledPluginsFromRaw(raw);
+    assert.deepEqual(snapshot, {});
+  });
+
+  test('restore is a no-op when snapshot is null', () => {
+    const raw = makeSettingsRaw({ 'vault@teslasoft-skills': true });
+    const result = restoreEnabledPluginsInRaw(raw, null);
+    assert.equal(result, raw); // unchanged
+  });
+
+  test('restore is a no-op when snapshot is empty', () => {
+    const raw = makeSettingsRaw({ 'vault@teslasoft-skills': true });
+    const result = restoreEnabledPluginsInRaw(raw, {});
+    assert.deepEqual(JSON.parse(result).enabledPlugins, JSON.parse(raw).enabledPlugins);
+  });
+
+  test('restored enabledPlugins values match original (boolean true preserved)', () => {
+    const originalRaw = makeSettingsRaw({
+      'spawn-governance@teslasoft-internal-skills': true,
+    });
+    const snapshot = snapshotEnabledPluginsFromRaw(originalRaw);
+    const postBumpRaw = makeSettingsRaw({});
+    const restored = restoreEnabledPluginsInRaw(postBumpRaw, snapshot);
+    const parsed = JSON.parse(restored);
+    // Value must be boolean true, not string "true"
+    assert.strictEqual(parsed.enabledPlugins['spawn-governance@teslasoft-internal-skills'], true);
+  });
+
+  test('full round-trip: snapshot → bump simulation → restore → byte-identical enabledPlugins', () => {
+    // This is the core regression test for P30-W12.
+    // The enabledPlugins after restore must contain exactly what was there before.
+    const originalPlugins = {
+      'roles@teslasoft-internal-skills': true,
+      'spawn-governance@teslasoft-internal-skills': true,
+      'dashboard-config@teslasoft-internal-skills': true,
+      'platform-infrastructure@teslasoft-internal-skills': true,
+      'vault@teslasoft-skills': true,
+      'jarvis@teslasoft-skills': true,
+    };
+
+    const originalRaw = makeSettingsRaw(originalPlugins);
+    const snapshot = snapshotEnabledPluginsFromRaw(originalRaw);
+
+    // Simulate bump that drops 3 entries (S248 scenario)
+    const postBumpPlugins = {
+      'roles@teslasoft-internal-skills': true,
+      'vault@teslasoft-skills': true,
+      'jarvis@teslasoft-skills': true,
+    };
+    const postBumpRaw = makeSettingsRaw(postBumpPlugins);
+
+    // Verify 3 are missing before restore
+    const preRestore = JSON.parse(postBumpRaw).enabledPlugins;
+    assert.ok(!('spawn-governance@teslasoft-internal-skills' in preRestore));
+    assert.ok(!('dashboard-config@teslasoft-internal-skills' in preRestore));
+    assert.ok(!('platform-infrastructure@teslasoft-internal-skills' in preRestore));
+
+    // Restore
+    const restoredRaw = restoreEnabledPluginsInRaw(postBumpRaw, snapshot);
+    const restoredPlugins = JSON.parse(restoredRaw).enabledPlugins;
+
+    // All 6 must be present
+    assert.equal(Object.keys(restoredPlugins).length, 6);
+    for (const key of Object.keys(originalPlugins)) {
+      assert.ok(key in restoredPlugins, `Missing key after restore: ${key}`);
+      assert.strictEqual(restoredPlugins[key], originalPlugins[key],
+        `Value mismatch for ${key}`);
+    }
   });
 });

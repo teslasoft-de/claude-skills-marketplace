@@ -156,8 +156,8 @@ function autoScanMarketplaces() {
 const { writable: WRITABLE_MARKETPLACES, readOnly: READ_ONLY_MARKETPLACES } = loadMarketplaces();
 
 // Legacy aliases (first writable marketplace)
-const INTERNAL       = WRITABLE_MARKETPLACES[0]?.root;
-const PLUGINS_DIR    = WRITABLE_MARKETPLACES[0]?.dir;
+const INTERNAL         = WRITABLE_MARKETPLACES[0]?.root;
+const PLUGINS_DIR      = WRITABLE_MARKETPLACES[0]?.dir;
 const MARKETPLACE_JSON = WRITABLE_MARKETPLACES[0]?.json;
 
 const TODAY = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
@@ -410,6 +410,9 @@ function cmdSync(filter, unify = true) {
   let totalPlugins = 0;
   const allStaged  = [];
 
+  // Snapshot enabledPlugins BEFORE any changes (P30-W12)
+  const enabledSnapshot = snapshotEnabledPlugins();
+
   for (const mkt of WRITABLE_MARKETPLACES) {
     if (!fs.existsSync(mkt.dir)) continue;
     const dirs = getPluginDirs(mkt.dir);
@@ -493,10 +496,16 @@ function cmdSync(filter, unify = true) {
     stageFilesMulti(allStaged);
     console.log(`Staged ${allStaged.length} file(s).`);
   }
+
+  // Restore any enabledPlugins entries that were dropped (P30-W12)
+  restoreEnabledPlugins(enabledSnapshot, allStaged);
 }
 
 function cmdBump(bumpType, filter, unify = true) {
   const allStaged = [];
+
+  // Snapshot enabledPlugins BEFORE any changes (P30-W12)
+  const enabledSnapshot = snapshotEnabledPlugins();
 
   for (const mkt of WRITABLE_MARKETPLACES) {
     if (!fs.existsSync(mkt.dir)) continue;
@@ -577,6 +586,9 @@ function cmdBump(bumpType, filter, unify = true) {
     stageFilesMulti(allStaged);
     console.log(`\nStaged ${allStaged.length} file(s). ${bumpType} bump applied.`);
   }
+
+  // Restore any enabledPlugins entries that were dropped (P30-W12)
+  restoreEnabledPlugins(enabledSnapshot, allStaged);
 }
 
 // ── marketplace.json updater ───────────────────────────────────────────────
@@ -638,6 +650,86 @@ function bumpMarketplacePackageJson(mktRoot, bumpType, stagedFiles) {
   } catch (e) {
     console.warn(`  WARN: Could not bump ${pkgPath}: ${e.message}`);
   }
+}
+
+// ── enabledPlugins preservation (P30-W12) ─────────────────────────────────
+/**
+ * Snapshot the current enabledPlugins from settings.json before any bump/sync.
+ * Returns a plain object copy, or null if settings.json is unreadable.
+ *
+ * @returns {Object|null}
+ */
+function snapshotEnabledPlugins() {
+  try {
+    if (!fs.existsSync(SETTINGS_PATH)) return null;
+    const raw  = fs.readFileSync(SETTINGS_PATH, 'utf8');
+    const data = JSON.parse(raw);
+    return data.enabledPlugins ? Object.assign({}, data.enabledPlugins) : {};
+  } catch {
+    return null; // settings.json unreadable — skip preservation
+  }
+}
+
+/**
+ * Restore any enabledPlugins entries that were present in `snapshot` but are
+ * now absent from settings.json.  Uses a targeted string replacement that
+ * preserves the original JSON formatting (LR-FMM-001 spirit) — never
+ * JSON.stringify the whole file.
+ *
+ * Called at the end of cmdBump and cmdSync.
+ *
+ * @param {Object|null} snapshot    Return value of snapshotEnabledPlugins()
+ * @param {string[]}    stagedFiles Accumulator; SETTINGS_PATH appended if changed
+ */
+function restoreEnabledPlugins(snapshot, stagedFiles) {
+  if (!snapshot) return; // no snapshot — nothing to restore
+  if (!fs.existsSync(SETTINGS_PATH)) return;
+
+  let raw;
+  let current;
+  try {
+    raw     = fs.readFileSync(SETTINGS_PATH, 'utf8');
+    current = JSON.parse(raw);
+  } catch (e) {
+    console.warn(`  WARN: Could not read settings.json for enabledPlugins preservation: ${e.message}`);
+    return;
+  }
+
+  const currentPlugins = current.enabledPlugins || {};
+  const missing = [];
+  for (const [ref, val] of Object.entries(snapshot)) {
+    if (!(ref in currentPlugins)) missing.push([ref, val]);
+  }
+
+  if (missing.length === 0) return; // nothing dropped — all good
+
+  // Targeted patch: inject missing entries into the enabledPlugins block.
+  // Find the opening `"enabledPlugins": {` and insert right after it.
+  const enabledRe = /("enabledPlugins"\s*:\s*\{)/;
+  if (!enabledRe.test(raw)) {
+    console.warn(`  WARN: enabledPlugins block not found in settings.json — cannot restore`);
+    return;
+  }
+
+  const injected = missing
+    .map(([ref, val]) => `    "${ref}": ${JSON.stringify(val)}`)
+    .join(',\n');
+
+  // Insert after the opening brace, with a trailing comma before the next entry.
+  const patched = raw.replace(enabledRe, `$1\n${injected},`);
+
+  // Verify patched JSON is valid before writing
+  try {
+    JSON.parse(patched);
+  } catch (e) {
+    console.warn(`  WARN: Patched settings.json failed JSON validation — restore skipped: ${e.message}`);
+    return;
+  }
+
+  fs.writeFileSync(SETTINGS_PATH, patched);
+  if (!stagedFiles.includes(SETTINGS_PATH)) stagedFiles.push(SETTINGS_PATH);
+  const count = missing.length;
+  console.log(`  RESTORE  enabledPlugins: ${count} entr${count === 1 ? 'y' : 'ies'} re-added: ${missing.map(([r]) => r).join(', ')}`);
 }
 
 // ── Git staging ────────────────────────────────────────────────────────────
