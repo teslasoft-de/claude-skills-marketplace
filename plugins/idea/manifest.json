@@ -14,6 +14,11 @@
       "file": "skills/changelist-mgmt/SKILL.md"
     },
     {
+      "name": "commit-bookmarks",
+      "description": "Sync Commit Drone changelist previews into IntelliJ IDEA .idea/bookmarks.json while preserving manual bookmark groups and replacing only managed [Commit] groups.",
+      "file": "skills/commit-bookmarks/SKILL.md"
+    },
+    {
       "name": "config-backup",
       "description": "Create and restore rolling backups of IntelliJ IDEA configuration. Manages timestamped ZIP backups with XML-tracked log for easy restoration by ID.",
       "file": "skills/config-backup/SKILL.md"
@@ -54,6 +59,7 @@
     "/idea sync-modules",
     "/idea backup",
     "/idea changelist",
+    "/idea commit-bookmarks",
     "/idea maintenance",
     "/idea onboard",
     "/idea vault-sync",
@@ -66,6 +72,9 @@
     "vcs",
     "debugging",
     "changelist",
+    "commit-bookmarks",
+    "bookmarks",
+    "commit-drone",
     "module-sync",
     "backup",
     "automation",

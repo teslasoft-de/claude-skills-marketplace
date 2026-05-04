@@ -1,0 +1,12 @@
+{
+  "id": "idea-tools.commit-bookmarks",
+  "skillName": "commit-bookmarks",
+  "title": "IDEA Commit Bookmarks",
+  "version": "1.0.0",
+  "tags": ["idea", "bookmarks", "commit-drone", "changelist", "automation"],
+  "createdAt": "2026-05-04",
+  "updatedAt": "2026-05-04",
+  "entry": "SKILL.md",
+  "references": [],
+  "dependsOn": ["changelist-mgmt"]
+}

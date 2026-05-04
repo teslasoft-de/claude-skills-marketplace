@@ -11,6 +11,7 @@ The IDEA plugin provides comprehensive IDE control and automation (v3.0.0 — me
 | **mcp-tools** | Base MCP server integration: file ops, editor, VCS, debugging, scopes |
 | **idea-tools** | Advanced automation overview: changelist, module sync, config backup |
 | **changelist-mgmt** | Changelist organization by project/PARA structure |
+| **commit-bookmarks** | Commit Drone changelists synchronized to IDEA bookmark groups |
 | **module-sync** | Module synchronization with Git submodules |
 | **config-backup** | Rolling configuration backups with restore |
 | **maintenance-cycle** | Automated maintenance workflow (backup, sync, verify, report) |
@@ -43,6 +44,7 @@ Control IntelliJ IDEA through the Model Context Protocol server.
 /idea changelist organize     # Organize by project/PARA
 /idea changelist create NAME  # Create changelist
 /idea changelist generate     # Generate commit messages
+/idea commit-bookmarks        # Sync Commit Drone preview to IDEA bookmarks
 /idea sync-modules            # Sync with Git submodules
 /idea backup                  # Create config backup
 /idea restore                 # List/restore backups
@@ -56,6 +58,12 @@ Control IntelliJ IDEA through the Model Context Protocol server.
 /idea onboard                 # New project setup
 /idea vault-sync              # PARA-specific sync
 ```
+
+### Commit Drone Bookmarks
+
+`/idea commit-bookmarks` calls the Drone workflow that writes `.idea/bookmarks.json`
+from the current Commit Drone preview. Managed groups are named `[Commit] ...`;
+manual bookmark groups are preserved and stale managed groups are replaced.
 
 ## Installation
 

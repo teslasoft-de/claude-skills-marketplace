@@ -14,16 +14,18 @@ description: >
     /idea sync-modules   - Sync modules with Git submodules
     /idea backup         - Configuration backup
     /idea changelist     - Changelist management
+    /idea commit-bookmarks - Sync Commit Drone changelists to IDEA bookmarks
     /idea maintenance    - Full maintenance cycle
     /idea onboard        - New project setup
     /idea vault-sync     - PARA vault synchronization
-argument-hint: "[status|files|vcs|run|scopes|sync-modules|backup|changelist|maintenance|onboard|vault-sync]"
+argument-hint: "[status|files|vcs|run|scopes|sync-modules|backup|changelist|commit-bookmarks|maintenance|onboard|vault-sync]"
 examples:
   - /idea
   - /idea status
   - /idea sync-modules
   - /idea backup
   - /idea changelist
+  - /idea commit-bookmarks
   - /idea maintenance
   - /idea onboard
 ---
@@ -52,6 +54,7 @@ module synchronization, configuration backups, and changelist management.
 /idea changelist create    # Create named changelist
 /idea changelist generate  # Generate commit messages
 /idea changelist sync      # Sync with Git staging
+/idea commit-bookmarks     # Sync Commit Drone changelists to .idea/bookmarks.json
 /idea maintenance          # Full maintenance cycle (backup+sync+verify)
 /idea maintain             # Alias for maintenance
 /idea onboard              # New project IDEA setup
@@ -71,6 +74,7 @@ module synchronization, configuration backups, and changelist management.
 - `sync-modules`: Synchronize IDEA modules with Git submodules
 - `backup`: Create or manage rolling configuration backups
 - `changelist`: Changelist organization and commit message generation
+- `commit-bookmarks`: Generate a Commit Drone preview and sync managed `[Commit] ...` groups into `.idea/bookmarks.json`
 - `maintenance`: Run full maintenance cycle (backup, sync, scope, verify)
 - `onboard`: Set up IDEA for a new project
 - `vault-sync`: PARA-specific module and scope synchronization
