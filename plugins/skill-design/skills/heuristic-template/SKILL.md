@@ -1,5 +1,7 @@
 ---
 name: heuristic-template
+version: 1.4.0
+last_updated: 2026-06-05
 description: Design iterative document-generation pipelines with rubric-based evaluation. Use when setting up AI-driven content production with quality gates, heuristic evaluation, and revision loops. Applies the Principle of Least Action to minimize iteration cost while maximizing quality.
 triggers:
   - /heuristic-template

@@ -1,5 +1,7 @@
 ---
 name: jarvis
+version: 1.4.0
+last_updated: 2026-06-05
 description: |
   AI assistant layer for the Teslasoft harness. Reads pre-collected state from
   the Drone sidecar, surfaces alerts, answers ad-hoc queries, and provides

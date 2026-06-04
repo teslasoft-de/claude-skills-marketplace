@@ -1,5 +1,7 @@
 ---
 name: context-budget
+version: 1.0.0
+last_updated: 2026-06-05
 description: Manage context efficiently in long conversations using progressive disclosure and tiered loading. Use when hitting context limits, working on large codebases, or optimizing token usage across multi-turn interactions.
 triggers:
   - /context-budget

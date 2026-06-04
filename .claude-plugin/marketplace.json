@@ -111,7 +111,7 @@
       "name": "jarvis",
       "source": "./plugins/jarvis",
       "description": "AI assistant layer for the Teslasoft harness. Reads pre-collected state from the Drone sidecar, surfaces alerts, answers ad-hoc queries, and provides instant dashboard data.",
-      "version": "1.0.0",
+      "version": "1.4.0",
       "author": {
         "name": "Teslasoft"
       },

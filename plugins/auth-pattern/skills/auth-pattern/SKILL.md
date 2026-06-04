@@ -1,5 +1,7 @@
 ---
 name: auth-pattern
+version: 1.0.0
+last_updated: 2026-06-05
 description: Scaffold enterprise authentication and authorization patterns. Use when implementing JWT auth, role-based access control, realm-based permissions, or session management in web applications.
 triggers:
   - /auth-pattern
