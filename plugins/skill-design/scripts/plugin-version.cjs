@@ -704,9 +704,11 @@ function restoreEnabledPlugins(snapshot, stagedFiles) {
   if (missing.length === 0) return; // nothing dropped — all good
 
   // Targeted patch: inject missing entries into the enabledPlugins block.
-  // Find the opening `"enabledPlugins": {` and insert right after it.
-  const enabledRe = /("enabledPlugins"\s*:\s*\{)/;
-  if (!enabledRe.test(raw)) {
+  // Match the opening `"enabledPlugins": {`, any whitespace, and an optional
+  // closing `}` — the closer is captured only when the block is EMPTY (`{}`).
+  const enabledRe = /("enabledPlugins"\s*:\s*\{)([ \t\r\n]*)(\})?/;
+  const m = raw.match(enabledRe);
+  if (!m) {
     console.warn(`  WARN: enabledPlugins block not found in settings.json — cannot restore`);
     return;
   }
@@ -715,8 +717,11 @@ function restoreEnabledPlugins(snapshot, stagedFiles) {
     .map(([ref, val]) => `    "${ref}": ${JSON.stringify(val)}`)
     .join(',\n');
 
-  // Insert after the opening brace, with a trailing comma before the next entry.
-  const patched = raw.replace(enabledRe, `$1\n${injected},`);
+  // Empty block (`{}`): inject without a trailing comma and re-add the closer.
+  // Non-empty block: inject with a trailing comma before the existing entries.
+  const patched = m[3]
+    ? raw.replace(enabledRe, `$1\n${injected}\n  }`)
+    : raw.replace(enabledRe, `$1\n${injected},`);
 
   // Verify patched JSON is valid before writing
   try {

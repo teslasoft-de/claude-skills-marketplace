@@ -97,14 +97,21 @@ function restoreEnabledPluginsInRaw(raw, snapshot) {
 
   if (missing.length === 0) return raw; // nothing to restore
 
-  const enabledRe = /("enabledPlugins"\s*:\s*\{)/;
-  if (!enabledRe.test(raw)) return raw;
+  // Match the opening `"enabledPlugins": {`, any whitespace, and an optional
+  // closing `}` — the closer is captured only when the block is EMPTY (`{}`).
+  const enabledRe = /("enabledPlugins"\s*:\s*\{)([ \t\r\n]*)(\})?/;
+  const m = raw.match(enabledRe);
+  if (!m) return raw;
 
   const injected = missing
     .map(([ref, val]) => `    "${ref}": ${JSON.stringify(val)}`)
     .join(',\n');
 
-  const patched = raw.replace(enabledRe, `$1\n${injected},`);
+  // Empty block (`{}`): inject without a trailing comma and re-add the closer.
+  // Non-empty block: inject with a trailing comma before the existing entries.
+  const patched = m[3]
+    ? raw.replace(enabledRe, `$1\n${injected}\n  }`)
+    : raw.replace(enabledRe, `$1\n${injected},`);
 
   // Validate before returning
   try {
