@@ -62,7 +62,7 @@
       "name": "skill-design",
       "source": "./plugins/skill-design",
       "description": "Design agent skills using the 10-step Skill Design Loop (SDL). Create reusable, portable agent capabilities with progressive disclosure and security hardening",
-      "version": "1.3.0",
+      "version": "1.4.1",
       "author": {
         "name": "Teslasoft"
       },

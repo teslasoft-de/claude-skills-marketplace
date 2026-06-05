@@ -1,6 +1,6 @@
 ---
 name: skill-design
-version: 1.4.0
+version: 1.4.1
 last_updated: 2026-06-05
 description: Design new agent skills using the 10-step Skill Design Loop (SDL). Use when creating reusable, portable agent capabilities with progressive disclosure, VOI-driven uncertainty management, and security hardening.
 triggers:

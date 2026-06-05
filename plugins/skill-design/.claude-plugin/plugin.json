@@ -1,6 +1,6 @@
 {
   "name": "skill-design",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Design new agent skills using the 10-step Skill Design Loop (SDL). Includes plugin version management tooling (sync, bump, check, status) for all Claude Code marketplace plugins.",
   "author": {
     "name": "Teslasoft",

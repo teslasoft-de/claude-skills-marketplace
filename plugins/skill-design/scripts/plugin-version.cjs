@@ -160,7 +160,36 @@ const INTERNAL         = WRITABLE_MARKETPLACES[0]?.root;
 const PLUGINS_DIR      = WRITABLE_MARKETPLACES[0]?.dir;
 const MARKETPLACE_JSON = WRITABLE_MARKETPLACES[0]?.json;
 
-const TODAY = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+// ── Date resolution (P59-W8) ───────────────────────────────────────────────
+/**
+ * Resolve the `last_updated` stamp. Resolution order:
+ *   1. --date <YYYY-MM-DD> CLI flag (fixtures pin a deterministic date)
+ *   2. SOURCE_DATE_EPOCH env (reproducible-builds convention; seconds since epoch)
+ *   3. new Date() — the production wall clock (the existing convention)
+ *
+ * This keeps production behaviour identical (real clock) while making every
+ * `last_updated` write deterministic under test. Validates the --date format.
+ */
+function resolveDate(args) {
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--date' && i + 1 < args.length) {
+      const v = args[i + 1];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+        throw new Error(`Invalid --date: ${v} (expected YYYY-MM-DD)`);
+      }
+      return v;
+    }
+  }
+  if (process.env.SOURCE_DATE_EPOCH) {
+    const secs = Number(process.env.SOURCE_DATE_EPOCH);
+    if (Number.isFinite(secs)) {
+      return new Date(secs * 1000).toISOString().slice(0, 10);
+    }
+  }
+  return new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+}
+
+const TODAY = resolveDate(process.argv.slice(2)); // YYYY-MM-DD
 
 // ── Semver helpers (no external deps) ─────────────────────────────────────
 function parseSemver(v) {
@@ -315,6 +344,197 @@ function writeSkillVersion(pluginDir, version) {
   content = setSkillField(content, 'version', version);
   content = setSkillField(content, 'last_updated', TODAY);
   fs.writeFileSync(skillMd, content);
+}
+
+// ── Content-change detection (P59-W8) ───────────────────────────────────────
+
+// Files the tool MANAGES — a change to these is NOT independent content drift
+// (they are downstream of a bump, not a trigger for one). Matched at the plugin
+// level (plugin.json) and the marketplace level (marketplace.json / package.json).
+const AUTO_MANAGED_PLUGIN = ['.claude-plugin/plugin.json'];
+const AUTO_MANAGED_REPO   = ['.claude-plugin/marketplace.json', 'package.json'];
+
+/**
+ * Resolve the owning marketplace repo root for a plugin dir, then run a git
+ * command in that repo. Each marketplace is its own git repo (submodule).
+ * Fail-soft: returns null if the plugin is not under a known marketplace, the
+ * dir is not a git repo, or git errors — a plugin we cannot baseline is UNKNOWN,
+ * never a crash and never a fabricated bump.
+ *
+ * @param {string} pluginDir  Absolute path to the plugin directory
+ * @param {string[]} gitArgs  Argv for git (already split)
+ * @returns {string|null}     stdout (trimmed), or null on any failure
+ */
+function gitForPlugin(pluginDir, gitArgs, repoRootOverride = null) {
+  const { execFileSync } = require('child_process');
+  let repoRoot = repoRootOverride;
+  if (!repoRoot) {
+    for (const mkt of WRITABLE_MARKETPLACES) {
+      if (pluginDir.startsWith(mkt.root)) { repoRoot = mkt.root; break; }
+    }
+  }
+  if (!repoRoot) return null;
+  try {
+    return execFileSync('git', gitArgs, { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\s+$/, '');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The repo-relative path of a plugin dir within its owning marketplace.
+ * `repoRootOverride` lets tests point at a temp repo. Returns null if the
+ * plugin is not under a known writable marketplace (and no override given).
+ */
+function repoRelPluginDir(pluginDir, repoRootOverride = null) {
+  if (repoRootOverride) {
+    return path.relative(repoRootOverride, pluginDir).replace(/\\/g, '/');
+  }
+  for (const mkt of WRITABLE_MARKETPLACES) {
+    if (pluginDir.startsWith(mkt.root)) {
+      return path.relative(mkt.root, pluginDir).replace(/\\/g, '/');
+    }
+  }
+  return null;
+}
+
+/**
+ * Decide whether a repo-relative path (under the plugin dir) is auto-managed.
+ * Auto-managed = the plugin's own plugin.json, or any marketplace-level
+ * marketplace.json / package.json. These never count as content drift.
+ */
+function isAutoManaged(relPathFromPlugin) {
+  const p = relPathFromPlugin.replace(/\\/g, '/');
+  if (AUTO_MANAGED_PLUGIN.includes(p)) return true;
+  if (AUTO_MANAGED_REPO.includes(p)) return true; // defensive (these live at repo root, not under plugin)
+  return false;
+}
+
+/**
+ * Compile a list of `--content-globs` patterns into a matcher. Each glob is
+ * relative to the plugin dir; `*` → any non-slash run, `**` → any run, `?` →
+ * single char. Returns null when no globs (= the default "everything tracked
+ * except auto-managed" rule).
+ */
+function compileContentGlobs(globs) {
+  if (!globs || globs.length === 0) return null;
+  const res = globs.map(g => {
+    const re = g
+      .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+      .replace(/\*\*/g, ' ')           // ** placeholder
+      .replace(/\*/g, '[^/]*')               // * → non-slash run
+      .replace(/ /g, '.*')              // ** → any run
+      .replace(/\?/g, '.');
+    return new RegExp('^' + re + '$');
+  });
+  return (relPath) => res.some(r => r.test(relPath.replace(/\\/g, '/')));
+}
+
+/**
+ * Detect whether a plugin has version-bearing content changes since its
+ * plugin.json version was last bumped.
+ *
+ * Baseline = the commit where this plugin's plugin.json last changed.
+ * Change set = (committed diff baseline..HEAD) ∪ (uncommitted working tree),
+ * restricted to files under the plugin dir, minus auto-managed files, then
+ * filtered by --content-globs if provided (default: everything-else-tracked).
+ *
+ * @param {string} pluginDir          Absolute path to the plugin directory
+ * @param {function|null} globMatcher Optional content-glob matcher (compileContentGlobs)
+ * @returns {{ baseline: string|null, changedFiles: string[], status: 'DRIFT'|'OK'|'UNKNOWN' }}
+ */
+function detectContentDrift(pluginDir, globMatcher = null, repoRootOverride = null) {
+  const relDir = repoRelPluginDir(pluginDir, repoRootOverride);
+  if (relDir === null) return { baseline: null, changedFiles: [], status: 'UNKNOWN' };
+
+  const pluginJsonRel = `${relDir}/.claude-plugin/plugin.json`;
+  const baseline = gitForPlugin(pluginDir, ['log', '-1', '--format=%H', '--', pluginJsonRel], repoRootOverride);
+
+  // No baseline commit ⇒ plugin.json never committed ⇒ cannot determine drift.
+  if (!baseline) return { baseline: null, changedFiles: [], status: 'UNKNOWN' };
+
+  // Committed changes since the baseline, scoped to the plugin dir.
+  const committedRaw = gitForPlugin(pluginDir, ['diff', '--name-only', `${baseline}`, 'HEAD', '--', relDir], repoRootOverride);
+  const committed = committedRaw ? committedRaw.split('\n').filter(Boolean) : [];
+
+  // Uncommitted working-tree changes (staged + unstaged + untracked), scoped to plugin dir.
+  // `git status --porcelain` lines are "XY <path>"; rename lines use " -> ".
+  const statusRaw = gitForPlugin(pluginDir, ['status', '--porcelain', '--', relDir], repoRootOverride);
+  const worktree = statusRaw
+    ? statusRaw.split('\n').filter(Boolean).map(line => {
+        const p = line.slice(3);                       // strip the 2-char status + space
+        const arrow = p.indexOf(' -> ');               // rename: take the destination
+        return (arrow >= 0 ? p.slice(arrow + 4) : p).trim();
+      })
+    : [];
+
+  // Union, scope to the plugin dir, drop auto-managed, then apply content-glob filter.
+  const seen = new Set();
+  const changedFiles = [];
+  for (const f of [...committed, ...worktree]) {
+    if (!f.startsWith(relDir + '/')) continue;
+    const relToPlugin = f.slice(relDir.length + 1);
+    if (isAutoManaged(relToPlugin)) continue;
+    if (globMatcher && !globMatcher(relToPlugin)) continue;
+    if (seen.has(f)) continue;
+    seen.add(f);
+    changedFiles.push(f);
+  }
+  changedFiles.sort();
+
+  return { baseline, changedFiles, status: changedFiles.length ? 'DRIFT' : 'OK' };
+}
+
+// ── Versioned command-file scanning + bump (P59-W8) ─────────────────────────
+
+/**
+ * List `commands/*.md` files in a plugin that ALREADY carry a `version:`
+ * frontmatter field. Files without `version` are intentionally excluded — we
+ * never invent a version field on a command file that does not track one
+ * (preserves W7's correct point: not every command file must be versioned).
+ *
+ * @param {string} pluginDir Absolute path to the plugin directory
+ * @returns {string[]}       Absolute paths of versioned command files
+ */
+function findVersionedCommandFiles(pluginDir) {
+  const cmdDir = path.join(pluginDir, 'commands');
+  if (!fs.existsSync(cmdDir)) return [];
+  const out = [];
+  for (const entry of fs.readdirSync(cmdDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+    const full = path.join(cmdDir, entry.name);
+    try {
+      const fm = parseSkillFrontmatter(fs.readFileSync(full, 'utf8'));
+      if (fm.version) out.push(full);
+    } catch { /* skip unreadable */ }
+  }
+  return out;
+}
+
+/**
+ * Bump every versioned command file in a plugin to `newVer` + `last_updated`.
+ * Reuses the SHARED targeted patcher (setSkillField) — never a new regex — so
+ * the FMM-001 + block-scalar (`description: >`) safety carries over verbatim.
+ *
+ * @param {string} pluginDir Absolute path to the plugin directory
+ * @param {string} newVer    The version to write
+ * @param {string} dateStamp last_updated value (default TODAY)
+ * @returns {string[]}       Absolute paths of files written
+ */
+function bumpCommandFiles(pluginDir, newVer, dateStamp = TODAY) {
+  const written = [];
+  for (const file of findVersionedCommandFiles(pluginDir)) {
+    try {
+      let content = fs.readFileSync(file, 'utf8');
+      content = setSkillField(content, 'version', newVer);
+      content = setSkillField(content, 'last_updated', dateStamp);
+      fs.writeFileSync(file, content);
+      written.push(file);
+    } catch (e) {
+      console.error(`  ERROR ${path.basename(file)}: ${e.message}`);
+    }
+  }
+  return written;
 }
 
 // ── Collect status for all plugins ────────────────────────────────────────
@@ -477,6 +697,16 @@ function cmdSync(filter, unify = true) {
           } catch { /* skip unreadable */ }
         }
       }
+
+      // Align versioned command files (commands/*.md) to the synced version too.
+      // Reuses the W9 helpers — same FMM-001-safe patcher, same last_updated handling.
+      // Only files that ALREADY carry a `version:` field are touched.
+      for (const cmdFile of bumpCommandFiles(dir, highestVer, TODAY)) {
+        allStaged.push(cmdFile);
+        const relName = path.relative(dir, cmdFile).replace(/\\/g, '/');
+        console.log(`  SYNC  ${name}/${relName}: → ${highestVer} (command file)`);
+        totalUpdated++;
+      }
     }
 
     // Update marketplace.json for this marketplace
@@ -568,6 +798,15 @@ function cmdBump(bumpType, filter, unify = true) {
         }
       }
 
+      // Bump versioned command files (commands/*.md) to the new version too.
+      // Reuses the W9 helpers — same FMM-001-safe patcher, same last_updated handling.
+      // Only files that ALREADY carry a `version:` field are touched.
+      for (const cmdFile of bumpCommandFiles(dir, newVer, TODAY)) {
+        allStaged.push(cmdFile);
+        const relName = path.relative(dir, cmdFile).replace(/\\/g, '/');
+        console.log(`  BUMP  ${name}/${relName}: → ${newVer} (command file)`);
+      }
+
       console.log(`  BUMP  ${name}: plugin.json → ${newVer} (from highest: ${highestVer})`);
     }
 
@@ -589,6 +828,171 @@ function cmdBump(bumpType, filter, unify = true) {
 
   // Restore any enabledPlugins entries that were dropped (P30-W12)
   restoreEnabledPlugins(enabledSnapshot, allStaged);
+}
+
+// ── detect: content-change-driven auto-bump (P59-W8) ────────────────────────
+/**
+ * Render the detect report table.
+ * Rows: { name, marketplace, baseline, changed, action, readOnly }
+ */
+function renderDetectTable(rows) {
+  if (rows.length === 0) return '(no plugins)';
+  const COL_NAME = Math.max(12, ...rows.map(r => r.name.length));
+  const COL_MKT  = Math.max(11, ...rows.map(r => (r.marketplace || '').length));
+  const COL_BASE = 10;
+  const COL_CHG  = 13;
+
+  const header = [
+    'Plugin'.padEnd(COL_NAME),
+    'Marketplace'.padEnd(COL_MKT),
+    'Last bump'.padEnd(COL_BASE),
+    'Content chg'.padEnd(COL_CHG),
+    'Action',
+  ].join(' | ');
+  const sep = '-'.repeat(header.length);
+  const lines = [sep, header, sep];
+  for (const r of rows) {
+    lines.push([
+      r.name.padEnd(COL_NAME),
+      (r.marketplace || '').padEnd(COL_MKT),
+      (r.baseline ? r.baseline.slice(0, 7) : 'N/A').padEnd(COL_BASE),
+      (`${r.changed} file${r.changed === 1 ? '' : 's'}`).padEnd(COL_CHG),
+      r.action,
+    ].join(' | '));
+  }
+  lines.push(sep);
+  return lines.join('\n');
+}
+
+/**
+ * cmdDetect — content-change-aware version manager.
+ *
+ * Read-only (no --apply): report each plugin's content drift; exit 1 if any
+ * WRITABLE plugin has un-applied drift (CI gate, mirrors cmdCheck). Read-only
+ * marketplaces are reported as `DRIFT (read-only, skipped)`, never written.
+ *
+ * Apply (--apply): for each DRIFT plugin, bump plugin.json + all SKILL.md
+ * (unify) + versioned command files + marketplace.json + marketplace
+ * package.json in one atomic pass; preserve enabledPlugins; stage everything.
+ * UNKNOWN plugins (no baseline) are skipped with an explicit SKIP line — never
+ * a fabricated bump.
+ *
+ * @param {string[]|null} filter   --plugin globs (or null = all)
+ * @param {boolean} apply          whether to write the bumps
+ * @param {string} bumpType        patch|minor|major (default patch)
+ * @param {function|null} globMatcher  --content-globs matcher
+ */
+function cmdDetect(filter, apply, bumpType, globMatcher) {
+  const rows = [];
+  const allStaged = [];
+  let driftCount = 0;
+
+  const enabledSnapshot = apply ? snapshotEnabledPlugins() : null;
+
+  for (const mkt of WRITABLE_MARKETPLACES) {
+    if (!fs.existsSync(mkt.dir)) continue;
+    for (const dir of getPluginDirs(mkt.dir)) {
+      const name = path.basename(dir);
+      if (!matchesFilter(name, filter)) continue;
+
+      const { baseline, changedFiles, status } = detectContentDrift(dir, globMatcher);
+
+      if (status === 'UNKNOWN') {
+        rows.push({ name, marketplace: mkt.name, baseline, changed: 0, action: 'UNKNOWN (no baseline)' });
+        if (apply) console.log(`  SKIP  ${name} — no baseline (plugin.json never committed)`);
+        continue;
+      }
+      if (status === 'OK') {
+        rows.push({ name, marketplace: mkt.name, baseline, changed: 0, action: 'OK' });
+        continue;
+      }
+
+      // DRIFT
+      driftCount++;
+      const highest = readHighestSkillVersion(dir) || readPluginVersion(dir);
+      if (!highest) {
+        rows.push({ name, marketplace: mkt.name, baseline, changed: changedFiles.length, action: 'UNKNOWN (no version)' });
+        if (apply) console.log(`  SKIP  ${name} — content drift but no SKILL.md/plugin.json version to bump`);
+        continue;
+      }
+      const newVer = bumpVersion(highest, bumpType);
+      rows.push({ name, marketplace: mkt.name, baseline, changed: changedFiles.length, action: `BUMP -> ${newVer}` });
+
+      if (apply) {
+        // 1. plugin.json
+        try { writePluginVersion(dir, newVer); allStaged.push(getPluginJson(dir)); }
+        catch (e) { console.error(`  ERROR ${name} plugin.json: ${e.message}`); continue; }
+        // 2. every SKILL.md (unify)
+        for (const skillPath of findAllSkillMds(dir)) {
+          try {
+            let content = fs.readFileSync(skillPath, 'utf8');
+            content = setSkillField(content, 'version', newVer);
+            content = setSkillField(content, 'last_updated', TODAY);
+            fs.writeFileSync(skillPath, content);
+            allStaged.push(skillPath);
+          } catch (e) { console.error(`  ERROR ${name} ${path.basename(skillPath)}: ${e.message}`); }
+        }
+        // 3. versioned command files
+        for (const cmdFile of bumpCommandFiles(dir, newVer, TODAY)) allStaged.push(cmdFile);
+        console.log(`  BUMP  ${name}: ${highest} -> ${newVer} (${changedFiles.length} content file${changedFiles.length === 1 ? '' : 's'} changed)`);
+      }
+    }
+
+    // 4 + 5. marketplace.json + marketplace package.json — ONLY when a file in
+    // THIS marketplace was staged. `allStaged` accumulates across marketplaces,
+    // so a global length check would bleed a package.json bump into a marketplace
+    // that had no plugin changes (P59-W8 finding). Scope by repo root.
+    const stagedInThisMkt = allStaged.some(f => f.startsWith(mkt.root));
+    if (apply && fs.existsSync(mkt.json) && stagedInThisMkt) {
+      updateMarketplaceJsonAt(mkt.json, mkt.root, allStaged);
+    }
+    if (apply && stagedInThisMkt) {
+      bumpMarketplacePackageJson(mkt.root, bumpType, allStaged);
+    }
+  }
+
+  // Read-only marketplaces: report drift, never write.
+  for (const mkt of READ_ONLY_MARKETPLACES) {
+    if (!fs.existsSync(mkt.dir)) continue;
+    for (const dir of getPluginDirs(mkt.dir)) {
+      const name = path.basename(dir);
+      if (!matchesFilter(name, filter)) continue;
+      const { baseline, changedFiles, status } = detectContentDrift(dir, globMatcher);
+      const changed = changedFiles.length;
+      rows.push({
+        name, marketplace: mkt.name, baseline, changed,
+        action: status === 'DRIFT' ? 'DRIFT (read-only, skipped)' : status === 'UNKNOWN' ? 'UNKNOWN (no baseline)' : 'OK',
+      });
+    }
+  }
+
+  console.log('\nContent-Change Detection\n');
+  console.log(renderDetectTable(rows));
+  console.log(`\n${JSON.stringify({
+    total: rows.length,
+    drifted: driftCount,
+    applied: apply,
+    bumpType,
+    plugins: rows.map(r => ({ plugin: r.name, marketplace: r.marketplace, baseline: r.baseline, changed: r.changed, action: r.action })),
+  }, null, 2)}`);
+
+  if (apply) {
+    if (allStaged.length > 0) {
+      stageFilesMulti(allStaged);
+      console.log(`\nStaged ${allStaged.length} file(s). ${bumpType} bump applied to ${driftCount} plugin(s).`);
+    } else {
+      console.log(`\nNo writable plugins required a bump.`);
+    }
+    restoreEnabledPlugins(enabledSnapshot, allStaged);
+    return;
+  }
+
+  // Read-only path: CI gate.
+  if (driftCount > 0) {
+    process.stderr.write(`\nContent drift in ${driftCount} writable plugin(s). Run: pnpm plugin:version -- detect --apply\n`);
+    process.exit(1);
+  }
+  process.stderr.write('\nNo content drift — all plugin versions reflect their content.\n');
 }
 
 // ── marketplace.json updater ───────────────────────────────────────────────
@@ -807,28 +1211,86 @@ function parseUnifyFlag(args) {
   return true; // default: unify enabled
 }
 
+/**
+ * Parse --as <patch|minor|major> for `detect --apply`. Default patch (a content
+ * edit is at least a patch). NO inference from diff size — the level is an
+ * explicit human semantic choice (the user rejects magic-threshold heuristics).
+ */
+function parseAsFlag(args) {
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--as' && i + 1 < args.length) {
+      const v = args[i + 1];
+      if (!['patch', 'minor', 'major'].includes(v)) {
+        throw new Error(`Invalid --as: ${v} (expected patch|minor|major)`);
+      }
+      return v;
+    }
+  }
+  return 'patch';
+}
+
+/**
+ * Parse --content-globs <glob[,glob]> for `detect`. Returns the raw glob list,
+ * or null when unset (= the default "everything tracked except auto-managed").
+ */
+function parseContentGlobs(args) {
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--content-globs' && i + 1 < args.length) {
+      return args[i + 1].split(',').map(s => s.trim()).filter(Boolean);
+    }
+  }
+  return null;
+}
+
+// ── Test export guard (P59-W8) ──────────────────────────────────────────────
+// When required as a module (the test harness), export the pure + git-based
+// functions so tests exercise the REAL implementation, not a copy. The CLI body
+// below runs ONLY when invoked directly (require.main === module).
+module.exports = {
+  parseSemver, bumpVersion, compareSemver,
+  parseSkillFrontmatter, setSkillField,
+  resolveDate,
+  detectContentDrift, gitForPlugin, repoRelPluginDir, isAutoManaged, compileContentGlobs,
+  findVersionedCommandFiles, bumpCommandFiles,
+  parseAsFlag, parseContentGlobs,
+};
+
 // ── Main ───────────────────────────────────────────────────────────────────
 // Strip leading '--' (pnpm pass-through separator: `pnpm plugin:version -- sync`)
-const args = process.argv.slice(2).filter(a => a !== '--');
-const cmd  = args[0];
-const pluginFilter = parsePluginFilter(args);
-const shouldUnify = parseUnifyFlag(args);
+if (require.main === module) {
+  const args = process.argv.slice(2).filter(a => a !== '--');
+  const cmd  = args[0];
+  const pluginFilter = parsePluginFilter(args);
+  const shouldUnify = parseUnifyFlag(args);
 
-switch (cmd) {
-  case 'status': cmdStatus(); break;
-  case 'check':  cmdCheck();  break;
-  case 'sync':   cmdSync(pluginFilter, shouldUnify); break;
-  case 'patch':  cmdBump('patch', pluginFilter, shouldUnify); break;
-  case 'minor':  cmdBump('minor', pluginFilter, shouldUnify); break;
-  case 'major':  cmdBump('major', pluginFilter, shouldUnify); break;
-  default:
-    console.error(`Usage: plugin-version.js <status|check|sync|patch|minor|major> [--plugin <glob>] [--no-unify]`);
-    console.error(`\nOptions:`);
-    console.error(`  --plugin <glob>  Filter to specific plugin(s). Wildcards: fleet-*, *-hub`);
-    console.error(`  --no-unify       Only update plugin.json + primary SKILL.md (skip secondary skills)`);
-    console.error(`\nExamples:`);
-    console.error(`  plugin-version.js minor --plugin fleet-hub          # bump fleet-hub + unify all skills`);
-    console.error(`  plugin-version.js minor --plugin fleet-hub --no-unify  # bump primary only`);
-    console.error(`  plugin-version.js sync --plugin "dashboard-*"      # sync + unify all dashboard plugins`);
-    process.exit(1);
+  switch (cmd) {
+    case 'status': cmdStatus(); break;
+    case 'check':  cmdCheck();  break;
+    case 'sync':   cmdSync(pluginFilter, shouldUnify); break;
+    case 'patch':  cmdBump('patch', pluginFilter, shouldUnify); break;
+    case 'minor':  cmdBump('minor', pluginFilter, shouldUnify); break;
+    case 'major':  cmdBump('major', pluginFilter, shouldUnify); break;
+    case 'detect': cmdDetect(pluginFilter, args.includes('--apply'), parseAsFlag(args), compileContentGlobs(parseContentGlobs(args))); break;
+    default:
+      console.error(`Usage: plugin-version.js <status|check|sync|patch|minor|major|detect> [--plugin <glob>] [--no-unify]`);
+      console.error(`\nCommands:`);
+      console.error(`  status        Print version table (plugin.json vs SKILL.md)`);
+      console.error(`  check         Exit 1 on plugin.json/SKILL.md drift (CI)`);
+      console.error(`  sync          Sync plugin.json <- highest SKILL.md version`);
+      console.error(`  patch|minor|major  Bump version in SKILL.md + plugin.json`);
+      console.error(`  detect        Report plugins with content changes since last bump (CI)`);
+      console.error(`  detect --apply     Auto-bump every plugin with content drift`);
+      console.error(`\nOptions:`);
+      console.error(`  --plugin <glob>       Filter to specific plugin(s). Wildcards: fleet-*, *-hub`);
+      console.error(`  --no-unify            Only update plugin.json + primary SKILL.md (skip secondary skills)`);
+      console.error(`  --as <patch|minor|major>  Bump level for detect --apply (default patch)`);
+      console.error(`  --content-globs <g[,g]>   Narrow detect's content classes (default: all tracked except auto-managed)`);
+      console.error(`  --date <YYYY-MM-DD>   Pin the last_updated stamp (default: today)`);
+      console.error(`\nExamples:`);
+      console.error(`  plugin-version.js minor --plugin fleet-hub          # bump fleet-hub + unify all skills`);
+      console.error(`  plugin-version.js detect                            # report content drift (CI gate)`);
+      console.error(`  plugin-version.js detect --apply                    # auto-bump all drifted plugins`);
+      console.error(`  plugin-version.js detect --apply --plugin skill-design --as minor`);
+      process.exit(1);
+  }
 }

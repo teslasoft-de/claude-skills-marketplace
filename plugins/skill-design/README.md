@@ -83,16 +83,26 @@ Plugin version management tools for keeping SKILL.md and plugin.json versions in
 | `/plugin-version sync [--plugin <glob>] [--no-unify]` | Sync plugin.json to SKILL.md version. Unifies all skills in a plugin by default |
 | `/plugin-version check` | Check for version drift (exit 1 if drift found, JSON output for CI) |
 | `/plugin-version patch\|minor\|major [--plugin <glob>] [--no-unify]` | Bump plugin versions atomically |
+| `/plugin-version detect` | Report plugins whose tracked content changed since their last version bump (git-based, working-tree-aware). Exit 1 on un-applied drift (CI gate) |
+| `/plugin-version detect --apply [--as <level>]` | Auto-bump every content-drifted plugin: plugin.json + all SKILL.md + versioned `commands/*.md` + marketplace.json. Default `patch`; `enabledPlugins` preserved |
 
 **Options:**
 - `--plugin <glob>` — Filter to specific plugins (e.g., `--plugin fleet-hub`, `--plugin "dashboard-*"`)
 - `--no-unify` — Only update plugin.json + primary SKILL.md (skip secondary skills)
+- `--apply` — (`detect` only) perform the bumps; without it `detect` is a read-only CI report
+- `--as <patch|minor|major>` — (`detect --apply` only) bump level; default `patch`, no diff-size inference
+- `--content-globs <g[,g]>` — (`detect` only) narrow drift to specific content classes; default is every tracked file except auto-managed version files
+- `--date <YYYY-MM-DD>` — pin the `last_updated` stamp (default today; also honours `SOURCE_DATE_EPOCH`)
+
+**Content-change detection (`detect`):** the baseline is the commit where a plugin's `plugin.json` version last changed; drift = any tracked content (SKILL.md, `commands/*.md`, README, references) changed since — committed (`git diff`) ∪ uncommitted (`git status`). No sidecar manifest: re-running after committing a bump is idempotent. Plugins whose `plugin.json` was never committed report `UNKNOWN` and are skipped (never a fabricated bump). Command files without a `version:` field are left untouched.
 
 **Examples:**
 ```bash
 /plugin-version minor --plugin fleet-hub          # bump fleet-hub + unify all skills
 /plugin-version sync --plugin vault               # sync + unify all vault skills
 /plugin-version patch --plugin fleet-* --plugin cowork  # multiple filters
+/plugin-version detect                            # CI gate: report content drift
+/plugin-version detect --apply --plugin skill-design --as minor  # per-plugin auto-bump
 ```
 
 ## References
