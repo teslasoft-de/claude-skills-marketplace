@@ -44,9 +44,9 @@ negative_triggers:
   - use template
   - apply template
   - archive note
-version: 3.6.0
+version: 3.7.0
 author: Christian Kusmanow / Junie
-last_updated: 2026-04-29
+last_updated: 2026-06-17
 ---
 
 # Vault Metadata — Canonical Frontmatter Schema Reference
@@ -235,10 +235,20 @@ tags: []
 priority: important                # urgent-important | important | urgent | normal
 title: "Human-readable title"
 policy_refs: []                    # Array of policy IDs (e.g., [HAW-001, CI-001])
+session_namespace: P##             # Per-project session-counter namespace (e.g. P72). See §7.7
+project_slug: project-slug         # Customer/project slug (e.g. falke-tek). Pairs with session_namespace
 
 # ── AUTO-MANAGED ─────────────────────────────────────────
 last_activity: "YYYY-MM-DD"          # Updated by panel/agent
 ```
+
+> **`session_namespace` + `project_slug` (Optional, paired):** the declarative selector that
+> activates a per-project session counter for the project's sessions. `session_namespace` is the
+> P## project id used as the commit-scope / telemetry qualifier (e.g. `P72`); `project_slug` is the
+> customer/project slug under `projects/` (e.g. `falke-tek`). Set both only on project notes whose
+> sessions use a per-project counter — absent on every other project (those keep the global vault
+> counter). Read by `resolveSessionNamespace` + `pnpm session:open` (see §7.7). Live example: the
+> P72 falke-tek project note carries both.
 
 ### 2.4 Area
 
@@ -750,6 +760,18 @@ type, status, tags, project, goal, area, title, domain, phase, priority, categor
 | `handleCheckpoint()` | `checkpoint_count`, `last_activity` |
 | `handleCollabSave()` | `last_commit`, `checkpoint_count`, `last_activity` |
 | `handleSessionClose()` | `last_activity` |
+
+### 7.7 Per-Project Session Counter (session_namespace + project_slug)
+
+| Consumer | Fields Read | Purpose |
+|----------|-------------|---------|
+| `resolveSessionNamespace` (vault-mcp `src/lib/session-namespace.ts`) | `session_namespace`, `project_slug` | Resolve the active session's namespace + counter path from the project-note frontmatter (precedence: call param > frontmatter > env) |
+| `pnpm session:open` (invoked by fleet-hub Phase 1a `/fleet init` + `/fleet resume`) | `session_namespace`, `project_slug` | Derive the `--namespace` / `--slug` flags; increment the per-project counter once at open (resume adds `--resume`, no increment) |
+
+**What they route:** the per-project session counter at `projects/<project_slug>/.session/session-counter.json`
+(gitignored, local runtime state) and the per-project CHR buckets `s{n}` / `s{n}-{r}` under
+`projects/<project_slug>/agent-state/sessions/`. A project with no `session_namespace` uses the
+global vault counter (the `## Current Session (S###)` heading) — unchanged.
 
 ---
 

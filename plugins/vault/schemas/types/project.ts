@@ -27,6 +27,13 @@ export const ProjectSchema = z
     priority: PriorityEnum.optional(),
     title: z.string().optional(),
     domain: z.string().optional(),
+    // Per-project session counter selector (vault-metadata §7.7) — read by
+    // resolveSessionNamespace + pnpm session:open to route the counter + CHR buckets.
+    session_namespace: z
+      .string()
+      .regex(/^P\d+$/, { message: "Must be a P## project id" })
+      .optional(),
+    project_slug: z.string().optional(), // Customer/project slug (e.g. falke-tek)
 
     // ── AUTO-MANAGED ──────────────────────────────────────────────────────
     last_activity: z.string().optional(),

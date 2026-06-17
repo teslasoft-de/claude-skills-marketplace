@@ -21,9 +21,9 @@ negative_triggers:
   - PARA structure
   - dataview query
   - frontmatter schema reference
-version: 3.6.0
+version: 3.7.0
 author: Christian Kusmanow / Claude
-last_updated: 2026-04-29
+last_updated: 2026-06-17
 ---
 
 # Vault Templates
